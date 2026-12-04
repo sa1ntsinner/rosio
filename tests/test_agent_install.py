@@ -104,6 +104,40 @@ def test_a_session_that_changed_code_reviews_its_diff_once(tmp_path, monkeypatch
     assert capsys.readouterr().out == ""
 
 
+def test_the_stop_hook_asks_for_rosio_verify_until_the_session_ran_it(
+    tmp_path, monkeypatch, capsys
+):
+    """A call that only says the word, such as requests.get(url, verify=False), is no run."""
+    from rosio import cli
+
+    package = tmp_path / "src" / "rover"
+    package.mkdir(parents=True)
+    (package / "package.xml").write_text("<package><name>rover</name></package>")
+    (package / "node.py").write_text("source", encoding="utf-8")
+    monkeypatch.delenv("CLAUDE_PROJECT_DIR", raising=False)
+
+    def reason(*calls: dict) -> str:
+        transcript = tmp_path / "session.jsonl"
+        rows = [{"type": "assistant", "message": {"content": [call]}} for call in calls]
+        transcript.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+        data = {"cwd": str(tmp_path), "transcript_path": str(transcript)}
+        monkeypatch.setattr(sys, "stdin", io.StringIO(json.dumps(data)))
+        assert cli.main(["hook", "coverage"]) == 0
+        return json.loads(capsys.readouterr().out)["reason"]
+
+    edit = {
+        "type": "tool_use",
+        "name": "Edit",
+        "input": {"file_path": str(package / "node.py"), "new_string": "get(url, verify=False)"},
+    }
+    asked = "rosio verify builds and tests rover"
+    assert asked in reason(edit)
+    ran = {"type": "tool_use", "name": "Bash", "input": {"command": "rosio verify"}}
+    assert asked not in reason(edit, ran)
+    tool = {"type": "tool_use", "name": "mcp__rosio__verify", "input": {}}
+    assert asked not in reason(edit, tool)
+
+
 def test_a_file_changed_through_the_shell_counts_as_changed(tmp_path, monkeypatch, capsys):
     import subprocess
 

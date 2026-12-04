@@ -137,7 +137,11 @@ def _run() -> None:
         parts = [measured] if measured else []
         if REVIEW not in text:
             built = verify.touched_packages(root, [root / path for path in changed])
-            verified = any("verify" in f"{name} {args}" for name, args in calls(transcript))
+            # the MCP tool, or the command in a shell; verify=False in an edit is neither
+            verified = any(
+                str(name).endswith("verify") or "rosio verify" in str(args)
+                for name, args in calls(transcript)
+            )
             check = (
                 f" and rosio verify builds and tests {', '.join(built)} (run it once, and a "
                 "test that fails the same way without your change is not yours to fix)"
