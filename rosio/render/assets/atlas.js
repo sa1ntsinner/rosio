@@ -148,7 +148,7 @@ function start(indexText, detailText) {
     if (!row) return "";
     var line = row.line_hint === undefined ? row.line : row.line_hint;
     var at = fpath(row.file || "") + (line !== null && line !== undefined ? ":" + line : "");
-    var out = '<span class="src" data-copy="' + esc(at) + '" title="Copy ' + esc(at) + '"><b>' + esc(fpath(row.file || "")) + "</b>";
+    var out = '<span class="src" tabindex="0" role="button" data-copy="' + esc(at) + '" title="Copy ' + esc(at) + '"><b>' + esc(fpath(row.file || "")) + "</b>";
     if (line !== null && line !== undefined) out += '<span class="ln">:' + line + "</span>";
     if (row.locator) out += " " + esc(row.locator);
     return out + "</span>";
@@ -630,7 +630,7 @@ function start(indexText, detailText) {
     var data = facts(index);
     var out = [];
     if (head) {
-      out.push('<h1 class="title">' + esc(E.label[index]) + "</h1>");
+      out.push('<h2 class="title">' + esc(E.label[index]) + "</h2>");
       out.push('<p class="eyebrow">' + esc(IX.kinds[E.kind[index]]) + "  " + esc(E.id[index]) + "</p>");
       out.push(chips(index));
     }
@@ -643,7 +643,7 @@ function start(indexText, detailText) {
     }
 
     if (data.candidates && data.candidates.length) {
-      out.push('<h3>parameter chain</h3><p><span class="link" data-chain="' + index +
+      out.push('<h3>parameter chain</h3><p><span class="link" tabindex="0" role="button" data-chain="' + index +
         '">open the chain, ' + data.candidates.length +
         (data.candidates.length === 1 ? " candidate" : " candidates") + "</span></p>");
     }
@@ -701,7 +701,7 @@ function start(indexText, detailText) {
       out.push("<h3>findings</h3>");
       about.forEach(function (position) {
         var finding = IX.findings[position];
-        out.push('<div class="frow" data-finding="' + position + '"><div class="head">' +
+        out.push('<div class="frow" tabindex="0" data-finding="' + position + '"><div class="head">' +
           '<span class="sev ' + finding.severity + '">' + finding.severity + "</span>" +
           '<span class="rule">' + esc(finding.rule) + "</span></div>" +
           '<div class="say">' + esc(finding.say || finding.title) + "</div></div>");
@@ -720,7 +720,7 @@ function start(indexText, detailText) {
     else {
       out.push('<div class="edges">' + neighbours.map(function (row) {
         return "<div><span class=\"k\">" + (row[0] === "out" ? "&rarr; " : "&larr; ") + esc(row[1]) +
-          '</span><span class="link" data-go="' + row[2] + '">' + esc(E.label[row[2]]) + "</span></div>";
+          '</span><span class="link" tabindex="0" role="button" data-go="' + row[2] + '">' + esc(E.label[row[2]]) + "</span></div>";
       }).join("") + "</div>");
     }
 
@@ -812,7 +812,7 @@ function start(indexText, detailText) {
       var owner = E.id[index].slice(E.id[index].indexOf(":") + 1);
       owner = owner.slice(0, owner.lastIndexOf("|"));
       var cell = valueCell(index, slot);
-      out.push('<div class="row' + (shadowed(index, slot) ? " shadow" : "") +
+      out.push('<div tabindex="0" role="button" class="row' + (shadowed(index, slot) ? " shadow" : "") +
         (state.param === index ? " on" : "") + '" data-param="' + index + '">' +
         '<div class="nm">' + esc(E.label[index]) + "</div>" +
         '<div class="sub"><span>' + esc(owner) + "</span></div>" +
@@ -827,12 +827,12 @@ function start(indexText, detailText) {
     var out = [];
     if (state.rule) {
       out.push('<p class="empty">rule ' + esc(state.rule) +
-        ' only, <span class="link" data-rule="">show every rule</span></p>');
+        ' only, <span class="link" tabindex="0" role="button" data-rule="">show every rule</span></p>');
     }
     IX.findings.forEach(function (finding, position) {
       if (state.sev !== "all" && finding.severity !== state.sev) return;
       if (state.rule && finding.rule !== state.rule) return;
-      out.push('<div class="frow' + (state.finding_index === position ? " on" : "") +
+      out.push('<div tabindex="0" class="frow' + (state.finding_index === position ? " on" : "") +
         '" data-finding="' + position + '"><div class="head">' +
         '<span class="sev ' + finding.severity + '">' + finding.severity + "</span>" +
         '<span class="ttl">' + esc(finding.title) + "</span>" +
@@ -876,6 +876,7 @@ function start(indexText, detailText) {
     });
     Array.prototype.forEach.call(document.querySelectorAll(".tabs button"), function (button) {
       button.classList.toggle("on", button.getAttribute("data-view") === name);
+      button.setAttribute("aria-pressed", String(button.getAttribute("data-view") === name));
     });
     if (name === "params") renderParams();
     if (name === "findings") renderFindings();
@@ -920,7 +921,7 @@ function start(indexText, detailText) {
     var out = [];
     for (var i = 0; i < N && out.length < 60; i++) {
       if (hit[i]) {
-        out.push('<div data-go="' + i + '"><i>' + IX.kinds[E.kind[i]] + "</i>" + esc(E.label[i]) + "</div>");
+        out.push('<div tabindex="0" role="button" data-go="' + i + '"><i>' + IX.kinds[E.kind[i]] + "</i>" + esc(E.label[i]) + "</div>");
       }
     }
     el("matches").innerHTML = out.join("") || '<div><i>none</i></div>';
@@ -970,6 +971,7 @@ function start(indexText, detailText) {
       state.chip = target.getAttribute("data-chip");
       Array.prototype.forEach.call(el("pchips").children, function (button) {
         button.classList.toggle("on", button === target);
+        button.setAttribute("aria-pressed", String(button === target));
       });
       renderParams();
       return;
@@ -979,6 +981,7 @@ function start(indexText, detailText) {
       state.rule = "";
       Array.prototype.forEach.call(el("fchips").children, function (button) {
         button.classList.toggle("on", button === target);
+        button.setAttribute("aria-pressed", String(button === target));
       });
       renderFindings();
     }
@@ -1003,7 +1006,14 @@ function start(indexText, detailText) {
   el("fit").addEventListener("click", fit);
   window.addEventListener("resize", resize);
   document.addEventListener("keydown", function (event) {
-    if (event.key === "Escape") { state.selected = -1; highlight = []; draw(); }
+    if (event.key === "Escape") { state.selected = -1; highlight = []; draw(); return; }
+    // a row or a link drawn as a span opens with Enter or Space, as a button does
+    var target = event.target;
+    if ((event.key === "Enter" || event.key === " ") && target.hasAttribute &&
+        target.hasAttribute("tabindex") && target.tagName !== "BUTTON" && target.tagName !== "INPUT") {
+      event.preventDefault();
+      target.click();
+    }
   });
 
   // ---------------------------------------------------------------- start

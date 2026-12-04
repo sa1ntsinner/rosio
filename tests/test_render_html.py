@@ -472,3 +472,45 @@ def test_file_ids_read_as_paths() -> None:
     )
     assert html._file_path(ids.build_file("@repo", "dx_app/launcher.py")) == ("dx_app/launcher.py")
     assert html._file_path("sym:pkg|src/a.cpp|Klass::method").startswith("sym:")
+
+
+def _asset(name: str) -> str:
+    from pathlib import Path
+
+    return (Path(html.__file__).parent / "assets" / name).read_text(encoding="utf-8")
+
+
+def test_every_clickable_row_and_link_takes_the_keyboard():
+    """A finding, a parameter, a search match or a link opened with the mouse only."""
+    script = _asset("atlas.js")
+    clickable = list(re.finditer(r'data-(go|finding|param|chain|rule|copy)="', script))
+    assert len(clickable) >= 8
+    for match in clickable:
+        tag = script[script.rfind("<", 0, match.start()) : match.start()]
+        assert 'tabindex="0"' in tag, script[match.start() - 80 : match.end()]
+    assert '"keydown"' in script and '"Enter"' in script
+
+
+def test_the_page_names_its_regions_and_says_which_tab_is_on(atlas: Atlas):
+    page = html.render(atlas)
+    assert '<aside id="side" aria-label=' in page
+    assert '<aside id="panel" aria-label=' in page
+    assert "<h1" in page
+    assert 'role="img"' in page.split('<canvas id="graph"')[1].split(">")[0]
+    assert "aria-pressed" in _asset("atlas.js")
+
+
+def _luminance(colour: str) -> float:
+    channels = [int(colour[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def test_grey_text_reads_on_every_ground_of_the_page():
+    """WCAG AA, 4.5:1 for the small text the faint grey is used for."""
+    css = _asset("atlas.css")
+    token = dict(re.findall(r"--(\w+):\s*(#[0-9a-fA-F]{6})", css))
+    for ink in ("ink", "dim", "faint"):
+        for ground in (token["bg"], token["panel"], token["sunk"], "#1a1a1a"):
+            light, dark = sorted((_luminance(token[ink]), _luminance(ground)), reverse=True)
+            assert (light + 0.05) / (dark + 0.05) >= 4.5, (ink, ground)
