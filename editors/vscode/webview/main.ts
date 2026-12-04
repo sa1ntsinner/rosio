@@ -262,7 +262,6 @@ function renderAtlas(summary: Summary, findings: Finding[], workspace: string): 
         "div",
         { class: "empty" },
         h("h1", {}, "No atlas yet"),
-        h("p", {}, "rosio reads the launch files, parameter yaml, urdf, interfaces and the C++ and Python sources of this workspace, and writes what it found to rosio-out/atlas.json."),
         summary.error ? h("p", { class: "muted" }, summary.error) : null,
         h("div", { class: "actions" }, button("Extract the atlas", { type: "extract" }, true)),
       ),
