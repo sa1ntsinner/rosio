@@ -31,8 +31,8 @@ from typing import Any
 import yaml
 
 from rosio import ids
-from rosio.errors import UsageError
-from rosio.resolve import records
+from rosio.errors import UsageError, missing_workspace
+from rosio.resolve import records, yaml_lines
 from rosio.workspace import LAUNCH_SUFFIXES, SRC_SKIP_DIRS, Workspace
 
 CONFIG_NAME = "rosio.yaml"
@@ -263,7 +263,12 @@ def load_config(path: str | None, *, workspace: Any) -> Config:
     if target is None:
         return default_config(workspace)
     payload = _read_yaml(target)
-    return _from_payload(payload, target, workspace)
+    try:
+        return _from_payload(payload, target, workspace)
+    except UsageError as exc:
+        if str(exc).startswith(f"{target}: "):
+            raise
+        raise UsageError(f"{target}: {exc}") from exc
 
 
 def locate_config(
@@ -668,7 +673,8 @@ def _read_yaml(target: Path) -> dict[str, Any]:
     try:
         payload = yaml.safe_load(target.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as exc:
-        raise UsageError(f"{target}: cannot read the config: {exc}") from exc
+        said = yaml_lines.said(exc) if isinstance(exc, yaml.YAMLError) else str(exc)
+        raise UsageError(f"{target}: cannot read the config: {said}") from exc
     if payload is None:
         return {}
     if not isinstance(payload, dict):
@@ -792,7 +798,7 @@ def _default_roots(workspace: Any) -> tuple[RootSpec, ...]:
         raise UsageError("a workspace path is needed to build a default config")
     directory = Path(str(workspace)).absolute()
     if not directory.is_dir():
-        raise UsageError(f"workspace directory does not exist: {directory}")
+        raise missing_workspace(directory)
     if (directory / AMENT_INDEX).is_dir():
         return (RootSpec(kind=INSTALL, path=str(directory)),)
     out: list[RootSpec] = []

@@ -390,3 +390,22 @@ def test_the_resolution_budget_is_a_config_key_that_decides_the_atlas(bench: Pat
     _write(bench / CONFIG_NAME, "resolution_budget: high\n")
     with pytest.raises(UsageError, match="resolution_budget"):
         load_config(None, workspace=str(bench))
+
+
+def test_a_config_that_is_not_yaml_names_the_line_and_not_the_parser_input(tmp_path: Path):
+    _write(tmp_path / "src" / "a" / "package.xml", MANIFEST.format(name="a"))
+    _write(tmp_path / CONFIG_NAME, "profiles:\n  - slug: rover\n   label: x\n")
+    with pytest.raises(UsageError) as raised:
+        load_config(None, workspace=tmp_path)
+    said = str(raised.value)
+    assert "<unicode string>" not in said
+    assert "line 3, column 4" in said
+
+
+@pytest.mark.parametrize("text", ["profiles: 3\n", "roots: src\n", "profiles: [3]\n"])
+def test_a_wrong_shape_in_the_config_names_the_file(tmp_path: Path, text: str):
+    _write(tmp_path / "src" / "a" / "package.xml", MANIFEST.format(name="a"))
+    _write(tmp_path / CONFIG_NAME, text)
+    with pytest.raises(UsageError) as raised:
+        load_config(None, workspace=tmp_path)
+    assert str(raised.value).startswith(str(tmp_path / CONFIG_NAME) + ": ")

@@ -56,7 +56,7 @@ if TYPE_CHECKING:
     from rosio.workspace import Workspace
 
 from rosio import __version__, ids
-from rosio.errors import UsageError
+from rosio.errors import UsageError, missing_workspace
 from rosio.model import dumps, dumps_line
 from rosio.render import plural
 
@@ -730,7 +730,7 @@ def rebuild_inputs(repo: Path, argv: Sequence[str]) -> tuple[Config, Workspace]:
 
     workspace = repo / argv_workspace(argv)
     if not workspace.is_dir():
-        raise UsageError(f"workspace directory does not exist: {argv_workspace(argv)}")
+        raise missing_workspace(argv_workspace(argv))
     config = argv_config(argv)
     cfg = load_config(str(repo / config) if config else None, workspace=str(workspace))
     tree = argv_install_tree(argv)

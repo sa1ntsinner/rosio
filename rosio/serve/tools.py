@@ -304,7 +304,7 @@ def overview(atlas: Atlas) -> str:
     if DRIFT_CAPABILITY not in atlas.capabilities:
         lines.append("drift: the rules never ran over this atlas, so it carries no findings")
     else:
-        summary = ", ".join(f"{count} {name}" for name, count in sorted(counts.items())) or "none"
+        summary = slices.severity_summary(counts) or "none"
         lines.append(f"drift: {plural(len(findings), 'finding')}, {summary}")
         for item in findings[:4]:
             where = slices.site(item.where[0]) if item.where else ""
@@ -393,7 +393,7 @@ def drift(
     ]
     filters = ", ".join(part for part in scope if part)
     counts = _counted(item.severity for item in rows)
-    summary = ", ".join(f"{count} {name}" for name, count in sorted(counts.items())) or "none"
+    summary = slices.severity_summary(counts) or "none"
     head = f"{plural(len(rows), 'finding')} of {len(atlas.findings)}: {summary}"
     lines = [f"{head}   filters: {filters}" if filters else head]
     kept = rows[: _limit(limit, WIDE_LIMIT)]

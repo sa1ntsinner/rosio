@@ -23,7 +23,15 @@ import sys
 from collections.abc import Callable, Sequence
 
 from rosio import LAYER_WORDS, LAYERS, __version__
-from rosio.errors import EXIT_ERROR, EXIT_OK, EXIT_USAGE, RosioError, UsageError, exit_code_for
+from rosio.errors import (
+    EXIT_ERROR,
+    EXIT_OK,
+    EXIT_USAGE,
+    RosioError,
+    UsageError,
+    exit_code_for,
+    missing_workspace,
+)
 from rosio.render import plural
 
 PROG = "rosio"
@@ -1088,7 +1096,7 @@ def cmd_init(args: argparse.Namespace) -> int:
 
     workspace = Path(args.workspace).expanduser()
     if not workspace.is_dir():
-        raise UsageError(f"workspace directory does not exist: {workspace}")
+        raise missing_workspace(workspace)
     packages = args.package or ()
     target = Path(args.config).expanduser().absolute() if args.config else None
     if args.print:
@@ -1171,7 +1179,7 @@ def cmd_extract(args: argparse.Namespace) -> int:
 
     workspace = Path(args.workspace).expanduser()
     if not workspace.is_dir():
-        raise UsageError(f"workspace directory does not exist: {workspace}")
+        raise missing_workspace(workspace)
 
     say = _progress("extract", quiet=args.quiet)
     source = locate_config(
@@ -2088,7 +2096,7 @@ def _probe_config(args: argparse.Namespace, source):
 
     workspace = Path(args.workspace).expanduser()
     if not workspace.is_dir():
-        raise UsageError(f"workspace directory does not exist: {workspace}")
+        raise missing_workspace(workspace)
     cfg = load_config(args.config, workspace=str(workspace))
     profiles = cfg.profiles
     if args.profile:

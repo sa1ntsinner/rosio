@@ -17,7 +17,7 @@ import subprocess
 from collections.abc import Sequence
 from pathlib import Path
 
-from rosio.errors import UsageError
+from rosio.errors import UsageError, missing_workspace
 from rosio.migrate.distros import DISTROS
 from rosio.migrate.scan import (
     Change,
@@ -81,7 +81,7 @@ def source_workspace(
 
     directory = Path(workspace).expanduser()
     if not directory.is_dir():
-        raise UsageError(f"workspace directory does not exist: {directory}")
+        raise missing_workspace(directory)
     cfg = load_config(config, workspace=str(directory))
     roots = tuple(spec for spec in cfg.roots if spec.kind != Root.BAG.value)
     ws = Workspace.discover(roots, cfg.ignore)

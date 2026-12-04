@@ -2400,6 +2400,12 @@ def overall_rate(atlas: Atlas) -> float | None:
 # drift
 
 
+def severity_summary(counts: Mapping[str, int]) -> str:
+    """`2 error, 1 warn`, worst first, leaving out a severity nothing has."""
+    ranked = sorted(counts, key=lambda name: SEVERITY_ORDER.get(name, len(SEVERITY_ORDER)))
+    return ", ".join(f"{counts[name]} {name}" for name in ranked if counts[name])
+
+
 def drift(
     atlas: Atlas,
     *,
@@ -2433,7 +2439,7 @@ def drift(
             for item in kept
         ],
     }
-    summary = ", ".join(f"{count} {name}" for name, count in counts.items() if count)
+    summary = severity_summary(counts)
     lines = [f"{plural(len(rows), 'finding')}" + (f": {summary}" if summary else "")]
     if not rows:
         lines.append("  no drift reported" + (f" for rule {rule}" if rule else ""))

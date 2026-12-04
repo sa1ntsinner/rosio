@@ -1606,3 +1606,13 @@ def test_fix_replaces_only_a_line_that_holds_the_word_once():
     )
     assert replace_once("  stop_distnce_max: 1", "stop_distnce", "stop_distance") is None
     assert replace_once("a: x, b: x", "x", "y") is None
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="a drive letter path is real on Windows")
+@pytest.mark.parametrize("verb", ["init", "extract"])
+def test_a_windows_path_given_on_linux_names_the_mounted_path(verb, capsys):
+    """A path pasted from Explorer into a WSL shell is the most common way to miss."""
+    assert main([verb, "C:\\Users\\me\\ros2_ws"]) == EXIT_USAGE
+    err = capsys.readouterr().err
+    assert "workspace directory does not exist: C:\\Users\\me\\ros2_ws" in err
+    assert "/mnt/c/Users/me/ros2_ws" in err

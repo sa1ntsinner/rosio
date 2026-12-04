@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-from rosio import extra_command, ids, model
+from rosio import extra_command, ids, model, query
 from rosio.errors import ContractError, UsageError
 from rosio.model import Candidate, Finding, Source, Unresolved
 from rosio.serve import server, tools
@@ -1718,3 +1718,27 @@ def test_a_graph_leaves_out_a_channel_nothing_touches():
     lines = tools.graph(atlas).splitlines()
     assert not any(line.startswith("/tf") for line in lines)
     assert "0 topic" in lines[0] or "0 topics" in lines[0]
+
+
+def test_severity_counts_read_worst_first_everywhere():
+    """2 error, 1 warn, 1 info, as extract prints it, and not in the alphabet's order."""
+    builder = model.AtlasBuilder(capabilities=[tools.DRIFT_CAPABILITY])
+    builder.add_profile("nx_navigation")
+    builder.node(PARAMS_FILE)
+    for index, severity in enumerate(("info", "warn", "error", "error")):
+        builder.finding(
+            Finding(
+                rule="param.shadowed",
+                severity=severity,
+                subject=PARAMS_FILE,
+                title=f"finding {index}",
+                say=f"finding {index}",
+                discriminator=ids.digest("order", str(index)),
+                profiles=[REAL],
+            )
+        )
+    atlas = builder.build()
+    worst_first = "2 error, 1 warn, 1 info"
+    assert worst_first in query.drift(atlas).lines[0]
+    assert worst_first in tools.drift(atlas)
+    assert worst_first in tools.overview(atlas)

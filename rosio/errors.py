@@ -1,5 +1,8 @@
 """Exception hierarchy and the process exit codes each class maps to."""
 
+import os
+import re
+
 EXIT_OK = 0
 EXIT_ERROR = 1
 EXIT_USAGE = 2
@@ -18,6 +21,17 @@ class UsageError(RosioError):
     """Bad command line, missing input path, unknown selector."""
 
     exit_code = EXIT_USAGE
+
+
+def missing_workspace(path: object) -> UsageError:
+    """The refusal for a workspace path that is not there. A Windows path given on Linux,
+    pasted from Explorer into a WSL shell, also gets the path it is mounted at."""
+    text = str(path)
+    said = f"workspace directory does not exist: {text}"
+    if os.name != "nt" and re.match(r"[A-Za-z]:[\\/]", text):
+        mounted = f"/mnt/{text[0].lower()}/" + text[3:].replace("\\", "/")
+        said += f". This is a Windows path, under WSL it is usually {mounted}"
+    return UsageError(said)
 
 
 class CollectorError(RosioError):
