@@ -886,8 +886,9 @@ def join(builder: model.AtlasBuilder) -> JoinReport:
         {item.node_id for item, _, via in rows if via not in ("executable", "script_path")}
     )
     report.scripts_bound = len({item.node_id for item, _, via in rows if via == "script_path"})
+    every = tuple(carriers(atlas))
     for item, found, via in rows:
-        _bind_instance(builder, item, found, via, report, count=first)
+        _bind_instance(builder, item, found, via, report, count=first, every=every)
     _plugin_instance_defaults(builder)
     _retire_bound_remaps(builder, report)
     _retire_resolved_sites(builder, report)
@@ -2649,14 +2650,16 @@ def _symbol_of(carrier: Carrier, row: dict[str, Any]) -> str:
 
 
 def _with_node_plugins(
-    atlas: model.Atlas, item: Instance, found: tuple[Carrier, ...]
+    atlas: model.Atlas,
+    item: Instance,
+    found: tuple[Carrier, ...],
+    all_carriers: tuple[Carrier, ...],
 ) -> tuple[Carrier, ...]:
     owners = {
         _class_type(ids.parse_sym(carrier.symbol).qualname).rpartition("::")[0]
         for carrier in found
         if carrier.symbol
     }
-    all_carriers = carriers(atlas)
     selectors = {
         selector
         for carrier in all_carriers
@@ -2829,8 +2832,9 @@ def _bind_instance(
     via: str,
     report: JoinReport,
     count: bool,
+    every: tuple[Carrier, ...],
 ) -> None:
-    found = _own(builder.atlas, item, _with_node_plugins(builder.atlas, item, found))
+    found = _own(builder.atlas, item, _with_node_plugins(builder.atlas, item, found, every))
     contexts = {
         str(row["construction"])
         for carrier in found

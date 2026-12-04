@@ -952,12 +952,30 @@ def _tree(path: str) -> ast.Module | None:
     return _trees[key]
 
 
+_arg_texts: weakref.WeakKeyDictionary[
+    Workspace, dict[tuple[str, int, int], dict[str, tuple[str | None, int | None]]]
+] = weakref.WeakKeyDictionary()
+
+
 def _arg_text(path: str, ws: Workspace) -> dict[str, tuple[str | None, int | None]]:
     """What the source says about each argument default: the path it names, and its line.
 
     A default that names a file through the package share is the one the syntax walk cannot
-    state, because it is a workspace lookup rather than a substitution.
+    state, because it is a workspace lookup rather than a substitution. Every node of a
+    profile asks again for the same files, so the answer is kept per file content.
     """
+    try:
+        stat = Path(path).stat()
+        key = (path, stat.st_size, stat.st_mtime_ns)
+    except OSError:
+        return {}
+    held = _arg_texts.setdefault(ws, {})
+    if key not in held:
+        held[key] = _read_arg_text(path, ws)
+    return held[key]
+
+
+def _read_arg_text(path: str, ws: Workspace) -> dict[str, tuple[str | None, int | None]]:
     tree = _tree(path)
     if tree is None:
         return {}

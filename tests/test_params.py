@@ -4018,3 +4018,18 @@ def test_an_empty_parameters_file_is_read_as_setting_nothing(tmp_path: Path):
     empty = tmp_path / "pass_through.yaml"
     empty.write_text("", encoding="utf-8")
     assert params_collect._refusal(str(empty)) == ""
+
+
+def test_a_launch_file_is_read_for_argument_defaults_once_per_content(ws, monkeypatch):
+    """Every node of a profile asks for the same launch file, so a profile of hundreds of nodes
+    would walk the whole file once per node."""
+    path = str(WS / "src" / "lx_bringup" / "launch" / "conditions.launch.py")
+    calls = []
+    real = params_collect._read_arg_text
+    monkeypatch.setattr(params_collect, "_arg_texts", type(params_collect._arg_texts)())
+    monkeypatch.setattr(
+        params_collect, "_read_arg_text", lambda *args: calls.append(1) or real(*args)
+    )
+    first = params_collect._arg_text(path, ws)
+    assert params_collect._arg_text(path, ws) == first
+    assert len(calls) == 1

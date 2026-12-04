@@ -273,6 +273,25 @@ def test_one_executable_binds_to_every_instance_it_launched(builder):
     assert report.executables_bound == 1
 
 
+def test_the_carriers_are_gathered_once_per_join_and_not_per_instance(builder, monkeypatch):
+    for index in range(6):
+        _declared_node(
+            builder,
+            ids.build_node(f"/sim{index}/io_bridge"),
+            SIM,
+            namespace=f"/sim{index}",
+            name=EXE,
+            name_source=model.NameSource.LITERAL.value,
+            remaps=[],
+            disc=str(index),
+        )
+    calls = []
+    real = join.carriers
+    monkeypatch.setattr(join, "carriers", lambda atlas: calls.append(1) or real(atlas))
+    assert join.join(builder).instances == 7
+    assert len(calls) <= 3
+
+
 # ---------------------------------------------------------------------------
 # the remap engine
 
