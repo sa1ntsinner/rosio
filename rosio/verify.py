@@ -187,6 +187,9 @@ def verify(
     timeout: int = TIMEOUT,
 ) -> dict:
     """Build, and unless `test` is false test, the touched packages of the workspace."""
+    # both reach git and colcon as arguments, where --output= or --install-base writes files
+    if since.startswith("-") or any(name.startswith("-") for name in packages):
+        raise UsageError("a package name or --since revision cannot start with a dash")
     root = workspace_root(workspace)
     if packages:
         paths = dict.fromkeys(packages, "")
@@ -211,8 +214,11 @@ def verify(
             base = ["--test-result-base", f"build/{name}", "--verbose"]
             _, said = _run([colcon, "test-result", *base], root, timeout)
             tests = results[name]["tests"] = parse_tests(said)
-            # ponytail: the first pytest error of the whole run, per package output if it matters
-            why = re.search(r"^E +(\S.*)$", ran, re.M)
+            # colcon prints packages as they finish, so only this package's own block says why
+            block = re.search(
+                rf"^--- (?:output|stderr): {re.escape(name)}\n(.*?)^---$", ran, re.M | re.S
+            )
+            why = re.search(r"^E +(\S.*)$", block.group(1), re.M) if block else None
             for failure in tests["failures"]:
                 if why and failure["line"] == "collection failure":
                     failure["line"] = f"collection failure: {why.group(1)}"
