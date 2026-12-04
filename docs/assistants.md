@@ -44,6 +44,8 @@ argument a tool does not take is refused with the names it does.
 The server starts without an atlas, and each tool then names the extract command that builds one.
 Over `--http`, `migrate` reads, `check` extracts and `verify` builds only the served workspace: the directory `--workspace` names, else
 the one above the `rosio-out` that holds the atlas, else the directory of the atlas itself.
+Anyone holding the API key can run that build as the user who started the server, which is
+intended: the key is the authorisation.
 A worst case answer is under 4 KB. On very small models prefer the command
 line, where the skill file is 3.4 KB and carries seven commands, the waiver file and a worked example.
 
