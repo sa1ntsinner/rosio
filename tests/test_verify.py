@@ -128,3 +128,22 @@ Summary: 1 test, 1 error, 0 failures, 0 skipped
     assert rows[1]["tests"]["failures"] == [
         {"name": "bbb", "line": "collection failure: ModuleNotFoundError: No module named 'gone'"}
     ]
+
+
+def test_a_workspace_built_with_merge_install_is_built_and_tested_that_way(
+    tmp_path: Path, monkeypatch
+):
+    """colcon refuses a build without --merge-install over a merged install directory, and
+    its message tells the reader to remove that directory."""
+    (tmp_path / "install").mkdir()
+    (tmp_path / "install" / ".colcon_install_layout").write_text("merged\n", encoding="utf-8")
+    ran: list[list[str]] = []
+
+    def run(argv: list[str], *_):
+        ran.append(argv)
+        return 0, "Finished <<< aaa [1s]\n" if argv[1] == "build" else "Summary: 0 tests\n"
+
+    monkeypatch.setattr(verify, "_ready", lambda: "colcon")
+    monkeypatch.setattr(verify, "_run", run)
+    verify.verify(tmp_path, packages=["aaa"])
+    assert [argv[1] for argv in ran if "--merge-install" in argv] == ["build", "test"]

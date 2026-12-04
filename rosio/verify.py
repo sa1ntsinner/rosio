@@ -201,6 +201,10 @@ def verify(
     colcon = _ready()
     select = ["--packages-select", *paths]
     handlers = ["--event-handlers", "console_cohesion+"]
+    # colcon refuses a merged install directory without the flag, and says to delete it
+    layout = root / "install" / ".colcon_install_layout"
+    if layout.is_file() and layout.read_text(encoding="utf-8").strip() == "merged":
+        handlers.append("--merge-install")
     code, output = _run([colcon, "build", *select, *handlers], root, timeout)
     results = parse_build(output, paths)
     built = [name for name in paths if results.get(name, {}).get("build") == "built"]
