@@ -1,7 +1,7 @@
 # rosio for VS Code
 
 Your ROS 2 system as the code, the launch files and the parameter files describe it, read without
-starting anything. Where they disagree, rosio puts the finding on the line to edit.
+starting a node. Where they disagree, rosio puts the finding on the line to edit.
 
 ![A misspelt parameter in a yaml file, with the name the node declares](https://raw.githubusercontent.com/sa1ntsinner/rosio/main/docs/media/vscode-typo.jpg)
 

@@ -53,7 +53,7 @@ $ rosio drift
 
 A best effort `SensorDataQoS()` publisher and a reliable subscriber in two languages, a frame
 name one word off, a parameter key one letter off, a yaml value the launch file overrides, a
-block for a node nothing starts. Each is a day lost on a real robot; each is one line here.
+block for a node nothing starts. On a robot each of these takes a while to find.
 `cd examples/rover_ws && rosio extract && rosio drift` reproduces it, with no build.
 
 Is the clock behind a recording sane? Put a known fault into a clean recording and check it (an
@@ -103,19 +103,19 @@ when it loads, so a hover or a graph does not walk the file again. Any editor th
 and `editors/zed` downloads it from the latest release and wires it into Zed together with the
 MCP server. `Ctrl+Alt+R` finds any node, topic, parameter or frame.
 
-## Why the answers can be trusted
+## What rosio does not assume
 
-**Nothing is guessed.** A QoS nobody stated is unknown, not a depth of 10. A namespace nobody stated
-is unknown, not the root. Every rule skips facts whose confidence is unknown, and every rule is
-scoped to one profile, so a deliberate difference between simulation and the real robot is
-configuration rather than drift.
+A QoS nobody stated is recorded as unknown, never as a depth of 10, and a namespace nobody stated
+is unknown, never the root. Rules skip facts whose confidence is unknown. Each rule looks at one
+profile at a time, so a deliberate difference between simulation and the real robot is not
+reported as drift.
 
-**Silence is a bug, not a feature.** If the launch machinery cannot run, the run summary says so
-first, every entry point is marked unloadable with the fix named, and every rule that would
-otherwise draw a conclusion from a tree it never read is suppressed.
+When the launch machinery cannot run, the run summary says so first, every entry point is marked
+unloadable with the fix named, and the rules that would draw a conclusion from a launch tree that
+was never read do not run.
 
-**Rules that cannot speak stay quiet.** A rule that needs the running system waits for the live layer, because
-with only part of the sources read a missing subscriber usually means a file was not parsed.
+A rule that needs the running system waits for the live layer. With only part of the sources
+read, a missing subscriber usually means a file was not parsed.
 
-**Every fact cites a file and a line**, inline, so a slice of the atlas is self sufficient and a
-finding stays actionable when it is pasted into a chat with no context around it.
+Every fact cites a file and a line, so a finding pasted into a chat still points at the line to
+edit.

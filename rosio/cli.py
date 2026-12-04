@@ -41,12 +41,13 @@ DEFAULT_DETERMINISTIC = True
 """Output is byte stable unless the command line asks for a clock."""
 
 DESCRIPTION = (
-    "Build a four layer atlas of a ROS 2 system (declared, coded, observed, recorded) "
-    "and report the drift between the layers. Extraction is deterministic."
+    "Read a ROS 2 system into an atlas with four layers (config, code, live, bag) and "
+    "report where they disagree, with the line to edit. Extraction is deterministic."
 )
 
 EPILOG = (
-    "Outputs land under --out: atlas.json (machine first), ATLAS_REPORT.md, DRIFT.md, atlas.html.\n"
+    "Outputs go under --out: atlas.json (for the other commands), ATLAS_REPORT.md, DRIFT.md,\n"
+    "atlas.html.\n"
     "Start with: rosio init <workspace>, then rosio extract <workspace>, then rosio drift,\n"
     "then rosio render.\n"
     "Add a recording with extract --bag DIR, and a running system with rosio probe.\n"

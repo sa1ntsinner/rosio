@@ -9,7 +9,7 @@ Each entry has the same four parts.
 - **What rosio reports.** The check name, the severity, and the wording `rosio stamps` prints. Run `rosio stamps /path/to/bag` on the recording, or `rosio probe --stamps --duration 10` against the live system, and compare.
 - **Reference.** Public issues, dataset documentation and standards text. Every link here was fetched and read while writing this page. Where a claim could not be confirmed in the source, the entry says so instead of quoting.
 
-Several entries end with a `rosio-bagmutate` line. That command injects the same fault into a clean recording of your own, or into the synthetic one `rosio-bagmutate --example clean.bag` writes, so you can confirm what the failure looks like in your pipeline before you go hunting for it in a real bag. Where no preset reproduces the failure honestly, the entry says that too.
+Several entries end with a `rosio-bagmutate` line. That command injects the same fault into a clean recording of your own, or into the synthetic one `rosio-bagmutate --example clean.bag` writes, so you can confirm what the failure looks like in your pipeline before you go hunting for it in a real bag. Where no preset reproduces the failure faithfully, the entry says so.
 
 A note on how the checks are built. `epoch_offset` compares the header stamp with the time the recorder wrote the message, classifies the difference against known constants, and separately tests whether the stamp is plausible in absolute terms. `inter_topic_skew` compares each topic against the median of the bag. `clock_drift` fits a slope through the offset over time. `monotonic`, `frozen_stamps`, `zero_stamps` and `stamp_gaps` look at one topic's stamp sequence on its own. Whatever the class, the reported severity is `error` when the recording cannot be trusted for fusion and `warning` when it merits a look.
 
@@ -155,7 +155,7 @@ The message covers both readings deliberately, because from the bag alone the tw
 - Hilti Trimble SLAM Challenge 2026, timestamp convention: https://huggingface.co/datasets/Hilti-Research/hilti-trimble-slam-challenge-2026
 - Challenge repository: https://github.com/Hilti-Research/hilti-trimble-slam-challenge-2026
 
-**Reproduce it.** No preset reproduces this one honestly. `rosio-bagmutate` shifts header stamps and copies the record timestamps untouched, which is the opposite of what happened here, so `rosio-bagmutate clean.bag out --pathology offset --magnitude -1600000000` produces a bag that the offset gate catches for the wrong reason. Building a true positive control means rewriting the record timestamps as well, which the mutation tool deliberately does not do.
+**Reproduce it.** No preset reproduces this one faithfully. `rosio-bagmutate` shifts header stamps and copies the record timestamps untouched, which is the opposite of what happened here, so `rosio-bagmutate clean.bag out --pathology offset --magnitude -1600000000` produces a bag that the offset gate catches for the wrong reason. Building a true positive control means rewriting the record timestamps as well, which the mutation tool deliberately does not do.
 
 ## A driver serving the wrong scale because of one configuration flag
 
@@ -253,7 +253,7 @@ Three or more topics gapping inside a two second window is what triggers that se
 **Reference.**
 
 - Hilti-Research/hilti-slam-challenge-2021 issue 13, the report quoted above: https://github.com/Hilti-Research/hilti-slam-challenge-2021/issues/13
-- Honest caveat. The dropouts do not reproduce in the currently published bag. On 2026-08-11 we scanned `LAB_Survey_2.bag` from the challenge download, 5000 messages per topic, and found no `stamp_gaps` findings at all, with per topic p95 jitter at or below 1 ms. Either the published file was replaced after the report or the gaps were an artefact of the reporter's tooling. The sequence is kept in our corpus as a clean control rather than as a defect case, and the synthetic dropout entry carries the positive control instead.
+- Caveat. The dropouts do not reproduce in the currently published bag. On 2026-08-11 we scanned `LAB_Survey_2.bag` from the challenge download, 5000 messages per topic, and found no `stamp_gaps` findings at all, with per topic p95 jitter at or below 1 ms. Either the published file was replaced after the report or the gaps were an artefact of the reporter's tooling. The sequence is kept in our corpus as a clean control rather than as a defect case, and the synthetic dropout entry carries the positive control instead.
 
 **Reproduce it.**
 
@@ -287,7 +287,7 @@ The verdict converts the slope into the number that decides whether you care:
 /camera/imu drifts against the receiving clock at 1.500e-04 s per s, which is 0.090 s of error after ten minutes, discipline that source clock instead of resampling its stamps.
 ```
 
-Alongside it, `inter_topic_skew` catches the static part of the same problem, a source whose median offset simply disagrees with the rest of the bag by more than 0.1 seconds. Skew tells you the rig was never aligned. Drift tells you it will not stay aligned.
+Alongside it, `inter_topic_skew` catches the static part of the same problem, a source whose median offset disagrees with the rest of the bag by more than 0.1 seconds. Skew tells you the rig was never aligned. Drift tells you it will not stay aligned.
 
 **Reference.**
 

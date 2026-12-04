@@ -168,9 +168,13 @@ def test_the_contract_rule_block_is_the_committed_vocabulary():
     assert published == set(rules.COMMITTED)
 
 
-def test_the_published_rule_counts_match_the_registry():
-    assert WORD_NUMBERS["fifty nine"] == len(rules.COMMITTED)
-    assert "Fifty nine rules with a committed vocabulary" in doc("README.md")
+def test_the_rule_families_the_readme_names_exist():
+    assert (
+        "Rules for parameters, QoS, frames, launch arguments, plugins, controllers and builds"
+        in doc("README.md")
+    )
+    families = {rule.split(".")[0] for rule in rules.COMMITTED}
+    assert {"param", "qos", "frame", "launch", "plugin", "controller", "build"} <= families
 
 
 # ---------------------------------------------------------------------------
@@ -179,10 +183,9 @@ def test_the_published_rule_counts_match_the_registry():
 
 def test_the_published_tool_names_match_the_server():
     readme = doc("docs/assistants.md")
-    published = re.search(r"Fourteen tools: (.+?)\.\s", flat(readme)).group(1)
+    published = re.search(r"The tools: (.+?)\.\s", flat(readme)).group(1)
     named = re.findall(r"`([a-z_]+)`", published)
     assert named == list(SERVED_TOOLS)
-    assert WORD_NUMBERS["fourteen"] == len(SERVED_TOOLS)
     for name in SERVED_TOOLS:
         assert callable(getattr(tools, name))
 

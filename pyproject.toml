@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "rosio"
 version = "0.2.1"
-description = "Four layer atlas of a ROS 2 system, with drift between the layers"
+description = "Where the launch files, parameters, code and running graph of a ROS 2 system disagree, with the line to edit"
 requires-python = ">=3.10"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]

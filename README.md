@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <b>What your ROS 2 system really is, where its parts disagree, and which line to edit.</b><br>
+  <b>What your ROS 2 system is, where its parts disagree, and which line to edit.</b><br>
   <a href="https://sa1ntsinner.github.io/rosio/">Site</a> ·
   <a href="https://github.com/sa1ntsinner/rosio/blob/main/docs/commands.md">Commands</a> ·
   <a href="https://github.com/sa1ntsinner/rosio/blob/main/docs/configuration.md">Configuration</a> ·
@@ -18,8 +18,8 @@
 
 A ROS 2 system is described four times: in launch files and yaml, in the C++ and Python
 sources, in the running graph, and in the recordings. rosio reads all four into one atlas and
-tells you where they disagree, with the file and line to change. There is no language model in
-it, no network call and no API key, and two runs over the same inputs write the same bytes.
+tells you where they disagree, with the file and line to change. It runs no language model and
+sends nothing over the network, and two runs over the same inputs write the same bytes.
 
 ```mermaid
 flowchart LR
@@ -77,7 +77,7 @@ full command list are in [docs/commands.md](https://github.com/sa1ntsinner/rosio
 | --- | --- |
 | **Effective parameters** | The chain behind one value, winner first, every shadowed value with its file and line, through `SetParameter`, rewritten yaml and launcher scripts. |
 | **Real names** | A code literal plus a remap plus a namespace is the topic that exists. |
-| **Drift** | Fifty nine rules with a committed vocabulary and stable waiver keys. |
+| **Drift** | Rules for parameters, QoS, frames, launch arguments, plugins, controllers and builds, each with a stable id that a waiver can name. |
 | **Middleware and clocks** | Mixed RMW implementations, a missing Zenoh router, and header stamps that go backwards, freeze or carry a TAI offset. |
 | **Blind spots** | What it could not work out is listed with the raw expression, never guessed. |
 
@@ -116,8 +116,8 @@ list and the privacy model are in [docs/assistants.md](https://github.com/sa1nts
 - [Timestamp faults](https://github.com/sa1ntsinner/rosio/blob/main/docs/stamps-failure-zoo.md): what `rosio stamps` detects in a recording.
 - `AGENTS.md` is the contract, `ARCHITECTURE.md` the map, `CONTEXT.md` the vocabulary.
 
-Developed on ROS 2 jazzy with Fast DDS and `rmw_zenoh_cpp`; CI runs jazzy and humble on
-Python 3.10 and newer. The most useful report is a workspace or a recording rosio reads wrongly.
+Developed on ROS 2 jazzy with Fast DDS and `rmw_zenoh_cpp`. CI runs humble, jazzy, kilted and
+lyrical, and Python 3.10 to 3.14. The most useful report is a workspace or a recording rosio reads wrongly.
 
 rosio is free and open source under Apache-2.0. Companies who want support or custom terms can
 get in touch through [GitHub](https://github.com/sa1ntsinner).

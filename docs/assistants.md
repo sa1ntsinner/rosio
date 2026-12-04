@@ -14,19 +14,20 @@ rosio uninstall claude-code            # put the tree back
 A project file such as `.mcp.json` is committed, so its server entry runs `rosio serve --atlas
 rosio-out/atlas.json` from the PATH, in the project directory the assistant starts it in, and
 works in every clone. When `rosio` is not on a minimal PATH, install says so and names the fix:
-`uv tool install` of your checkout puts `rosio` in `~/.local/bin`, and for an assistant whose user
+`uv tool install rosio` puts `rosio` in `~/.local/bin`, and for an assistant whose user
 scope holds a server entry, `--scope user` registers the interpreter that ran install by its
 absolute path instead.
 
-Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Aider, OpenCode, Amp, Kilo, and the cross
-framework agent skills directory. Anything that speaks MCP can use the server directly:
+The targets are Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot, Aider, OpenCode, Amp,
+Kilo and the shared `.agents/skills` directory. Aider and Amp get an instruction file only; the
+others also get the MCP server. Anything that speaks MCP can use the server directly:
 
 ```bash
 rosio serve                                        # stdio
 ROSIO_API_KEY="$KEY" rosio serve --http --host 0.0.0.0 # one server for a team, key kept out of ps
 ```
 
-Fourteen tools: `overview`, `param_chain`, `drift`, `explain`, `query`, `path`, `neighbours`,
+The tools: `overview`, `param_chain`, `drift`, `explain`, `query`, `path`, `neighbours`,
 `graph`, `unresolved`, `stamps`, `transform`, `migrate`, `check`, `verify`. Every response is capped and says when it truncated and how to narrow the question.
 `explain` also takes a file and line, `config/rover.yaml:9`, and answers what that line feeds:
 each parameter value it sets and whether it wins or which line outbids it, and the findings

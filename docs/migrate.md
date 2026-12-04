@@ -13,8 +13,8 @@ What it knows comes from two kinds of source. Measured facts: which packages ros
 release, and which headers the official `ros:<release>` images install, with common ROS
 packages (ros2_control, nav2, cv_bridge and BehaviorTree.CPP) and system development libraries
 (Ceres, OpenCV and PCL) added, and the parameters nav2 nodes declare in
-each release, read from the nav2 sources, so a parameter file learns which keys a node now ignores
-and which unset keys changed their default. A short table of hand written rules
+each release, read from the nav2 sources, so rosio can say which keys of a parameter file a node
+now ignores and which unset keys changed their default. A short table of hand written rules
 for what a measurement cannot see: a renamed API, a CMake function that is gone, a remapping that
 silently stops applying, each with its upstream source. Nothing is recalled from release notes.
 

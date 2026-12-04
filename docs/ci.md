@@ -134,4 +134,6 @@ rosio:
 ```
 
 The plain text output names the file and line of every finding in the job log, and the SARIF file
-is kept as an artifact for any tool that reads it.
+is kept as an artifact for any tool that reads it. With no ROS in the image no launch file is
+walked, so every launch entry point is a `launch.unloadable` error, as in the action without its
+container. Run the job in a `ros:<release>` image where your launch files matter.

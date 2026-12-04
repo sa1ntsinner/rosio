@@ -1,17 +1,16 @@
 # Commands
 
-The whole command line, how to install from a checkout, what to do when a run goes wrong, and how to waive a finding. The [README](../README.md) has the short version.
+The whole command line, how to install, what to do when a run goes wrong, and how to waive a
+finding. The [README](../README.md) has the short version.
 
-## Installing from a checkout
+## Installing
 
-To run the development version, install from a checkout of this repository. On a stock Ubuntu
-24.04 with ROS 2 jazzy:
+On a stock Ubuntu 24.04 with ROS 2 jazzy:
 
 ```bash
-sudo apt install git python3-venv    # Ubuntu ships python3 without the venv module
-git clone https://github.com/sa1ntsinner/rosio ~/rosio
+sudo apt install python3-venv        # Ubuntu ships python3 without the venv module
 python3 -m venv --system-site-packages ~/.venvs/rosio && source ~/.venvs/rosio/bin/activate
-pip install "$HOME/rosio[cpp,stamps,mcp]"
+pip install "rosio[cpp,stamps,mcp]"
 source /opt/ros/jazzy/setup.bash
 
 cd ~/ros2_ws
@@ -23,9 +22,9 @@ rosio install claude-code      # register rosio with your assistant
 ```
 
 With uv instead of the apt package, `uv venv --system-site-packages ~/.venvs/rosio` makes the
-environment and `uv pip install "$HOME/rosio[cpp,stamps,mcp]"` installs into it, because a uv
-environment has no `pip`. Once a release is on PyPI, `pip install "rosio[cpp,stamps,mcp]"`
-replaces the clone.
+environment and `uv pip install "rosio[cpp,stamps,mcp]"` installs into it, because a uv
+environment has no `pip`. For the development version, clone the repository and install the
+checkout instead: `pip install "$HOME/rosio[cpp,stamps,mcp]"`.
 
 Every verb reads and writes `rosio-out` in the directory it runs in, and `rosio install` writes
 into it too, so run them from the workspace.
@@ -55,12 +54,13 @@ A build kept apart from the sources is named with
 ```
 rosio-out/
 ├── atlas.json        the whole model, queried by the CLI and the editor, never read whole by a person
-├── ATLAS_REPORT.md   what this system is, per profile, with the coverage stated honestly
+├── ATLAS_REPORT.md   what this system is, per profile, and what rosio could not read
 ├── DRIFT.md          what is wrong, ordered by severity, each with the line to edit
 └── atlas.html        the graph in one self contained file, opens with no network
 ```
 
-Developed and tested on ROS 2 jazzy with Fast DDS and `rmw_zenoh_cpp`; CI runs jazzy and humble. Python 3.10 and newer.
+Developed on ROS 2 jazzy with Fast DDS and `rmw_zenoh_cpp`. CI runs humble, jazzy, kilted and
+lyrical, and Python 3.10 to 3.14.
 
 ## Command reference
 
@@ -223,10 +223,9 @@ launch file that needs an argument you did not supply is the common one, and pro
 `rosio.yaml` are where arguments live. An environment variable such as a robot model name goes
 under `env` of the profile, and a package no root holds is installed or added as a root.
 
-**The C++ collector refuses.** `pip install "$HOME/rosio[cpp]"`, from the checkout above.
-Without it the code layer covers Python only, rosio records that rather than pretending
-otherwise, and the atlas carries one `extract.pass_incomplete` at error, so
+**The C++ collector refuses.** `pip install "rosio[cpp]"`. Without it the code layer covers
+Python only, the run says so, and the atlas carries one `extract.pass_incomplete` at error, so
 `rosio drift --fail-on error` exits 5.
 
-**`rosio stamps` says it needs the stamps extra.** `pip install "$HOME/rosio[stamps]"`, which
+**`rosio stamps` says it needs the stamps extra.** `pip install "rosio[stamps]"`, which
 brings `rosbags`, the reader that needs no ROS installation.
