@@ -2009,14 +2009,13 @@ def check(source: AtlasSource, *, limit: int | None = None) -> str:
 
 
 def verify(source: AtlasSource, packages: str = "", since: str = "", test: bool = True) -> str:
-    """Build and test the packages a change touched in the served workspace, as `rosio verify
-    --json` states it. It reads no atlas."""
+    """Build and test the packages a change touched in the served workspace, in the lines
+    `rosio verify` prints, capped like every answer. It reads no atlas."""
     from rosio import verify as built
-    from rosio.model import dumps
 
     names = _text(packages).replace(",", " ").split()
     data = built.verify(source.workspace(), packages=names, since=_text(since), test=test)
-    return dumps(data)
+    return _fit(built.lines(data), "rosio verify --json in a shell has every line")
 
 
 __all__ = [

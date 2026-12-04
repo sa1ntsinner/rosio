@@ -105,7 +105,8 @@ Use `rosio probe --stamps --duration 10` to check header stamps in the running s
 
 `verify` builds the packages holding the files git reports changed with colcon, tests them, and
 prints per package what failed: compiler and CMake errors as `path:line`, failed tests with their
-first message line. It needs a sourced ROS environment and exits 1 when a build or a test failed.
+first message line. With no ROS environment sourced it sources the release in `/opt/ros` when
+exactly one is installed, and it exits 1 when a build or a test failed.
 
 `probe` detects middleware implementations from node and launcher environments and runs one
 isolated child per implementation. Repeat `--rmw NAME` to force the passes, for example

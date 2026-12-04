@@ -1749,3 +1749,16 @@ def test_an_atlas_that_is_a_json_list_is_refused_and_not_a_crash(tmp_path: Path)
     target.write_text("[]", encoding="utf-8")
     with pytest.raises(ContractError, match="not an object"):
         tools.load(target)
+
+
+def test_verify_answers_within_the_cap_when_a_build_fails_everywhere(tmp_path, monkeypatch):
+    """One broken header fails every file that includes it, and the whole JSON of that run
+    filled a small model's window."""
+    from rosio import verify
+
+    errors = [f"src/rover/src/f{i}.cpp:{i}: 'Rover' does not name a type" for i in range(300)]
+    row = {"name": "rover", "build": "build failed", "errors": errors}
+    monkeypatch.setattr(verify, "verify", lambda *_, **__: {"ok": False, "packages": [row]})
+    answer = tools.verify(tools.AtlasSource(tmp_path / "atlas.json", workspace=tmp_path))
+    assert len(answer.encode("utf-8")) <= tools.MAX_BYTES
+    assert answer.startswith("rover: build failed")
