@@ -2653,8 +2653,12 @@ def _with_node_plugins(
     atlas: model.Atlas,
     item: Instance,
     found: tuple[Carrier, ...],
-    all_carriers: tuple[Carrier, ...],
+    all_carriers: tuple[Carrier, ...] | None = None,
 ) -> tuple[Carrier, ...]:
+    """`all_carriers` is every carrier of the atlas, gathered once by a caller binding many
+    instances; binding writes nothing they hold."""
+    if all_carriers is None:
+        all_carriers = tuple(carriers(atlas))
     owners = {
         _class_type(ids.parse_sym(carrier.symbol).qualname).rpartition("::")[0]
         for carrier in found
@@ -2832,7 +2836,7 @@ def _bind_instance(
     via: str,
     report: JoinReport,
     count: bool,
-    every: tuple[Carrier, ...],
+    every: tuple[Carrier, ...] | None = None,
 ) -> None:
     found = _own(builder.atlas, item, _with_node_plugins(builder.atlas, item, found, every))
     contexts = {
