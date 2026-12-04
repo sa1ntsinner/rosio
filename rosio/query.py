@@ -990,7 +990,7 @@ def _no_single_param(atlas: Atlas, node: str, name: str | None, matches: Sequenc
                 data=data,
                 lines=[
                     f"{label(owners[0])} is a node, and param answers about one of its parameters",
-                    f"  name one: param {label(owners[0])} use_sim_time",
+                    f"  name one: rosio param {label(owners[0])} use_sim_time",
                     "  explain that node for the parameters it carries",
                 ],
             )
@@ -1491,9 +1491,9 @@ def path(atlas: Atlas, source: str, target: str, *, max_hops: int = MAX_PATH_HOP
         lines.append("  through the transform tree, -> tf_parent goes up to a parent")
     elif not data_route:
         other = sorted({hop["kind"] for hop in hops} - DATA_EDGE_KINDS)
+        lead = "the route below" if cut else "no data route connects them, this one"
         lines.append(
-            f"  no data route connects them, this one runs through {', '.join(other)}, "
-            "which carries no message between them"
+            f"  {lead} runs through {', '.join(other)}, which carries no message between them"
         )
     elif data["data_direction"] == "backward":
         lines.append(f"  data flows the other way, from {label(end)} to {label(start)}")

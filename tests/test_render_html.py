@@ -520,9 +520,9 @@ def test_every_way_a_value_is_set_has_words_in_the_page_and_the_editor_panel():
     """A mechanism with no words shows as its raw name, launch_params_file beside a sentence."""
     from pathlib import Path
 
-    panel = (
-        Path(__file__).parents[1] / "editors" / "vscode" / "webview" / "main.ts"
-    ).read_text(encoding="utf-8")
+    panel = (Path(__file__).parents[1] / "editors" / "vscode" / "webview" / "main.ts").read_text(
+        encoding="utf-8"
+    )
     script = _asset("atlas.js")
     for item in model.Mechanism:
         if item is model.Mechanism.OTHER:

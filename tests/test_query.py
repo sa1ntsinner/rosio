@@ -1193,6 +1193,44 @@ def test_path_shows_a_lifecycle_route_only_when_no_data_route_exists_and_says_so
     assert "manages_lifecycle" in texts(answer)
 
 
+def test_path_with_its_one_data_route_cut_by_qos_does_not_also_say_there_is_none():
+    """The rover's two nodes: one data route, refused by QoS, and a launch route shown
+    instead. The answer said the data route exists and then that none connects them."""
+    builder = model.AtlasBuilder()
+    builder.add_profile("nx_navigation")
+    for node in (CONTROLLER, MONITOR, MANAGER):
+        builder.fact(node, "declared", profile=REAL, values={"pkg": "nav2"})
+        builder.node(node, name_source="literal")
+    builder.node(CMD_VEL)
+    for managed in (CONTROLLER, MONITOR):
+        builder.edge(
+            "manages_lifecycle",
+            MANAGER,
+            managed,
+            key=ids.edge_key(profile=REAL),
+            layer="declared",
+            profile=REAL,
+        )
+    for kind, node, reliability in (
+        ("publishes", CONTROLLER, "best_effort"),
+        ("subscribes", MONITOR, "reliable"),
+    ):
+        builder.edge(
+            kind,
+            node,
+            CMD_VEL,
+            key=ids.edge_key(profile=REAL),
+            layer="coded",
+            profile=REAL,
+            values={"qos": {"reliability": reliability}},
+        )
+    answer = query.path(builder.build(), "/controller_server", "/collision_monitor")
+
+    assert answer.data["qos_cut"] is True
+    assert "no data route connects them" not in texts(answer)
+    assert "manages_lifecycle" in texts(answer)
+
+
 def test_path_says_so_when_data_flows_from_target_to_source():
     answer = query.path(_routes(), "/collision_monitor", "/controller_server")
 
