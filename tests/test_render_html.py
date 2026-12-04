@@ -514,6 +514,9 @@ def test_grey_text_reads_on_every_ground_of_the_page():
         for ground in (token["bg"], token["panel"], token["sunk"], "#1a1a1a"):
             light, dark = sorted((_luminance(token[ink]), _luminance(ground)), reverse=True)
             assert (light + 0.05) / (dark + 0.05) >= 4.5, (ink, ground)
+    # three greys a reader tells apart, not two that read as one
+    ranked = [_luminance(token[ink]) + 0.05 for ink in ("ink", "dim", "faint")]
+    assert ranked[0] / ranked[1] >= 1.4 and ranked[1] / ranked[2] >= 1.4
 
 
 def test_every_way_a_value_is_set_has_words_in_the_page_and_the_editor_panel():
