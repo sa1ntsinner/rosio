@@ -11,7 +11,7 @@
   <a href="https://github.com/sa1ntsinner/rosio/blob/main/docs/commands.md">Commands</a> ·
   <a href="https://github.com/sa1ntsinner/rosio/blob/main/docs/configuration.md">Configuration</a> ·
   <a href="https://github.com/sa1ntsinner/rosio/blob/main/docs/examples.md">Examples</a> ·
-  <a href="https://github.com/sa1ntsinner/rosio/blob/main/docs/assistants.md">Assistants</a>
+  <a href="https://github.com/sa1ntsinner/rosio/blob/main/docs/assistants.md">Coding agents</a>
 </p>
 
 ![A QoS mismatch reported on the line that creates the publisher](https://raw.githubusercontent.com/sa1ntsinner/rosio/main/docs/media/vscode-qos.jpg)
@@ -30,7 +30,7 @@ flowchart LR
   A[("atlas.json")] --> F["drift findings<br/>file and line to edit"]
   F --> CLI[command line and CI]
   F --> ED[VS Code and Zed]
-  F --> AG[assistants over MCP]
+  F --> AG[coding agents over MCP]
 ```
 
 ## Quickstart
@@ -66,7 +66,7 @@ $ rosio drift
 ```
 
 The output above is cut to one line per finding. Each finding also carries why it is true, the
-line to edit, a fix and a sentence an assistant can quote. `rosio param`, `rosio path` and `rosio explain` answer one question each, and
+line to edit, a fix and a sentence a coding agent can quote. `rosio param`, `rosio path` and `rosio explain` answer one question each, and
 `rosio render` writes a report and a single file graph. Profiles, roots and every other key
 are in [docs/configuration.md](https://github.com/sa1ntsinner/rosio/blob/main/docs/configuration.md); installing from a checkout and the
 full command list are in [docs/commands.md](https://github.com/sa1ntsinner/rosio/blob/main/docs/commands.md).
@@ -94,14 +94,14 @@ Rust language server any LSP editor can use; `editors/zed` wires it into Zed, an
 for Neovim, Helix, Vim, Emacs, Sublime Text and Kate. More screenshots are in
 [docs/examples.md](https://github.com/sa1ntsinner/rosio/blob/main/docs/examples.md).
 
-## With your assistant
+## With your coding agent
 
 ```bash
 rosio install claude-code     # or codex, cursor, gemini-cli, copilot, aider, ...
 rosio serve                   # the MCP server, over stdio
 ```
 
-`install` writes the skill, rules and MCP registration your assistant reads. Details, the tool
+`install` writes the skill, rules and MCP registration your coding agent reads. Details, the tool
 list and the privacy model are in [docs/assistants.md](https://github.com/sa1ntsinner/rosio/blob/main/docs/assistants.md).
 
 ## More

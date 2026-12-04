@@ -1,6 +1,6 @@
-# Assistants
+# Coding agents
 
-`rosio install` writes the files your assistant reads. Four mechanisms cover most tools: a skill
+`rosio install` writes the files your coding agent reads. Four mechanisms cover most tools: a skill
 file, a section in an instruction file, a rules file, and an MCP server registration.
 
 ```bash
@@ -12,9 +12,9 @@ rosio uninstall claude-code            # put the tree back
 ```
 
 A project file such as `.mcp.json` is committed, so its server entry runs `rosio serve --atlas
-rosio-out/atlas.json` from the PATH, in the project directory the assistant starts it in, and
+rosio-out/atlas.json` from the PATH, in the project directory the coding agent starts it in, and
 works in every clone. When `rosio` is not on a minimal PATH, install says so and names the fix:
-`uv tool install rosio` puts `rosio` in `~/.local/bin`, and for an assistant whose user
+`uv tool install rosio` puts `rosio` in `~/.local/bin`, and for a coding agent whose user
 scope holds a server entry, `--scope user` registers the interpreter that ran install by its
 absolute path instead.
 

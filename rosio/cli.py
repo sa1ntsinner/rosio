@@ -596,15 +596,15 @@ def build_parser() -> argparse.ArgumentParser:
         subparsers,
         "install",
         "register rosio with a coding agent",
-        "Write the agent side glue (tool or command definitions) so an agent can call the "
-        "subcommands and read atlas.json without further setup.",
+        "Write the files a coding agent reads (skill, instructions, rules, MCP entry, hooks) "
+        "so it can call rosio and read atlas.json without further setup.",
         flags=(),
     )
     from rosio.agent.platforms import keys as platform_keys
 
     assistants = ", ".join(platform_keys())
     install.add_argument(
-        "target", nargs="?", metavar="TARGET", help=f"assistant to register with: {assistants}"
+        "target", nargs="?", metavar="TARGET", help=f"coding agent to register with: {assistants}"
     )
     install.add_argument("--list", action="store_true", help="print the platform table and exit")
     _add_agent_flags(install)
@@ -618,7 +618,7 @@ def build_parser() -> argparse.ArgumentParser:
         flags=(),
     )
     uninstall.add_argument(
-        "target", nargs="?", metavar="TARGET", help=f"assistant to remove: {assistants}"
+        "target", nargs="?", metavar="TARGET", help=f"coding agent to remove: {assistants}"
     )
     _add_agent_flags(uninstall)
     uninstall.add_argument(
@@ -692,7 +692,7 @@ def build_parser() -> argparse.ArgumentParser:
         "Install the git hooks that rebuild the atlas after a commit, a checkout and a "
         "merge, register the merge driver that resolves two rebuilds of atlas.json without "
         "conflict markers, and report what a rebuild costs. A failed rebuild prints one "
-        "line and exits zero. The coverage, brief and prompt actions run the assistant "
+        "line and exits zero. The coverage, brief and prompt actions run the coding agent "
         "hooks registered by rosio install claude-code and rosio install codex.",
         flags=(),
     )
@@ -2241,7 +2241,7 @@ def cmd_uninstall(args: argparse.Namespace) -> int:
 
     if not args.target:
         raise UsageError(
-            "name the assistant to remove rosio from, for example: rosio uninstall codex"
+            "name the coding agent to remove rosio from, for example: rosio uninstall codex"
         )
     report = agent.uninstall(
         args.target,

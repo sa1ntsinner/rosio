@@ -24,7 +24,7 @@ def parser() -> argparse.ArgumentParser:
     parsed = argparse.ArgumentParser(
         prog=PROG,
         description=(
-            "Serve one rosio atlas to an assistant as MCP tools. stdio by default, one "
+            "Serve one rosio atlas to a coding agent as MCP tools. stdio by default, one "
             "process per developer. Streamable HTTP with --http, one process for a team. "
             "The bind is loopback only unless --api-key is set."
         ),

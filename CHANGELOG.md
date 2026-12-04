@@ -31,7 +31,7 @@ Atlas schema `1.36`, additive: a reader of a `1.35` file loads it.
   [docs/editors.md](docs/editors.md), with those and Sublime Text and Kate: where to download
   the server from a release, the configuration to paste, and what the rover example shows.
 
-### Assistants
+### Coding agents
 
 * `rosio install claude-code` registers a SessionStart hook, `rosio hook brief`, which states
   the profiles, the finding counts and the worst findings of the atlas, and says when a source
@@ -164,7 +164,7 @@ file loads a `1.34` file.
 * `param.orphan_block` is a note in a profile that starts an unnamed process whose code was
   not read, since the block may belong to that process.
 
-### Assistants
+### Coding agents
 
 * `rosio install` also writes `coding.md` and `review.md`, the habits for writing, fixing and
   reviewing ROS 2 code.

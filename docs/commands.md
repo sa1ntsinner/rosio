@@ -18,7 +18,7 @@ rosio init                     # rosio.yaml with one profile per launch file, to
 rosio extract                  # writes rosio-out/atlas.json here
 rosio drift                    # what is wrong, worst first, each with the line to edit
 rosio render                   # ATLAS_REPORT.md, DRIFT.md and atlas.html
-rosio install claude-code      # register rosio with your assistant
+rosio install claude-code      # register rosio with your coding agent
 ```
 
 With uv instead of the apt package, `uv venv --system-site-packages ~/.venvs/rosio` makes the
@@ -114,7 +114,7 @@ Node facts carry `seen_through`, and refused passes remain on the observed run.
 
 `hook` is the git side: it writes the hooks that rebuild the atlas after a commit, a checkout and
 a merge, and registers the merge driver that resolves two rebuilds of `atlas.json` without conflict
-markers. It is not part of `install`, which registers rosio with an assistant, because the two
+markers. It is not part of `install`, which registers rosio with a coding agent, because the two
 share no flag.
 
 Whether to commit `rosio-out/atlas.json` is a choice, and the hooks assume you do not: put

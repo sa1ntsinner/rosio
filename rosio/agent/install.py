@@ -287,7 +287,7 @@ def install(
                 f"or register this interpreter by its absolute path with {row.title}'s own command"
             )
         report.notes.append(
-            "rosio is not on a minimal PATH here, so an assistant may not start the server: "
+            "rosio is not on a minimal PATH here, so a coding agent may not start the server: "
             f"put it where every shell finds it with {tool}, {other}"
         )
     return report
@@ -570,9 +570,9 @@ def _add_notes(platform: plat.Platform, scope: str, report: Report) -> None:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rosio install",
-        description="Register rosio with a coding assistant by writing the files it reads.",
+        description="Register rosio with a coding agent by writing the files it reads.",
     )
-    parser.add_argument("platform", nargs="?", help="assistant to register with")
+    parser.add_argument("platform", nargs="?", help="coding agent to register with")
     parser.add_argument("--scope", default="project", choices=list(plat.SCOPES))
     parser.add_argument("--root", default=None, help="project root, default the working directory")
     parser.add_argument("--home", default=None, help="home directory, for user scope")

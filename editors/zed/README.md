@@ -7,7 +7,7 @@ the quick fixes and migration actions from a ROS 2 atlas. It also provides an MC
 
 The graph, frames, parameters and robot model views of the VS Code extension are webview
 panels, which Zed extensions cannot open. In Zed the same answers come from hover, from
-`rosio graph` and `rosio explain` in a terminal, and from the MCP tools in the assistant.
+`rosio graph` and `rosio explain` in a terminal, and from the MCP tools in Zed's agent panel.
 
 ## Install
 
