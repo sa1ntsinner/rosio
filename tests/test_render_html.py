@@ -514,3 +514,18 @@ def test_grey_text_reads_on_every_ground_of_the_page():
         for ground in (token["bg"], token["panel"], token["sunk"], "#1a1a1a"):
             light, dark = sorted((_luminance(token[ink]), _luminance(ground)), reverse=True)
             assert (light + 0.05) / (dark + 0.05) >= 4.5, (ink, ground)
+
+
+def test_every_way_a_value_is_set_has_words_in_the_page_and_the_editor_panel():
+    """A mechanism with no words shows as its raw name, launch_params_file beside a sentence."""
+    from pathlib import Path
+
+    panel = (
+        Path(__file__).parents[1] / "editors" / "vscode" / "webview" / "main.ts"
+    ).read_text(encoding="utf-8")
+    script = _asset("atlas.js")
+    for item in model.Mechanism:
+        if item is model.Mechanism.OTHER:
+            continue
+        assert re.search(rf"\b{item.value}: \"", panel), f"panel: {item.value}"
+        assert re.search(rf"\b{item.value}: \"", script), f"atlas.js: {item.value}"

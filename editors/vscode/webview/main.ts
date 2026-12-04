@@ -21,7 +21,7 @@ function h(tag: string, props: Record<string, string> = {}, ...children: Child[]
 }
 
 function link(text: string, message: ToHost, title = ""): HTMLElement {
-  const anchor = h("a", { tabindex: "0", title }, text);
+  const anchor = h("a", { tabindex: "0", role: "link", title }, text);
   const go = () => vscode.postMessage(message);
   anchor.addEventListener("click", go);
   anchor.addEventListener("keydown", (event) => {
@@ -222,7 +222,7 @@ function findingGroups(findings: Finding[]): HTMLElement {
         list,
       );
       if (folded.length > ROWS_PER_GROUP) {
-        const more = h("a", { class: "more", tabindex: "0" }, `Show all ${rows.length}`);
+        const more = h("a", { class: "more", tabindex: "0", role: "button" }, `Show all ${rows.length}`);
         more.addEventListener("click", () => {
           list.replaceChildren(...folded);
           more.remove();
@@ -324,14 +324,21 @@ const KIND_TITLE: Record<string, string> = {
 
 /** How a parameter value got where it is, in words. */
 const MECHANISM: Record<string, string> = {
-  launch_rewritten_yaml: "yaml rewritten by the launch file",
+  launch_params_file: "parameters file passed by the launch file",
   launch_inline_dict: "inline parameters of the launch file",
-  launch_yaml: "parameters file passed by the launch file",
-  yaml: "parameters file",
-  code_default: "default in the source",
-  ros_args: "command line argument",
+  launch_set_parameter: "SetParameter for the whole launch group",
+  launch_rewritten_yaml: "yaml rewritten by the launch file",
+  yaml_base: "parameters file",
+  yaml_overlay_merge: "parameters file merged over another",
+  yaml_wildcard: "wildcard block of a parameters file",
+  ros_args_p: "-p command line argument",
+  ros_args_params_file: "--params-file command line argument",
   python_override: "rewritten by a launcher script",
   param_set_runtime: "ros2 param set after start",
+  code_set: "set by the node itself",
+  code_default: "default in the source",
+  observed_runtime: "the running node",
+  commented_out: "commented out line",
 };
 
 function words(text: string): string {
@@ -456,7 +463,7 @@ function parameterChain(entity: Entity): HTMLElement | null {
     h(
       "table",
       {},
-      h("thead", {}, h("tr", {}, h("th", {}, "profile"), h("th", {}, "value"), h("th", {}, "set by"), h("th", {}, "where"), h("th", {}, ""))),
+      h("thead", {}, h("tr", {}, h("th", {}, "profile"), h("th", {}, "value"), h("th", {}, "set by"), h("th", {}, "where"), h("td", {}))),
       h(
         "tbody",
         {},
@@ -525,7 +532,7 @@ function profileLedger(entity: Entity, profile: string, showProfile: boolean): H
     h(
       "table",
       {},
-      h("thead", {}, h("tr", {}, h("th", {}, ""), ...layers.map((layer) => h("th", { class: "layer-head", "data-layer": layer }, layerName(layer))))),
+      h("thead", {}, h("tr", {}, h("td", {}), ...layers.map((layer) => h("th", { class: "layer-head", "data-layer": layer }, layerName(layer))))),
       h(
         "tbody",
         {},
@@ -607,7 +614,7 @@ function relationGroups(entity: Entity): HTMLElement | null {
       const list = h("div", { class: "chips" }, ...sorted.slice(0, RELATIONS_SHOWN).map(relationLink));
       const group = h("div", { class: "relation" }, h("h2", {}, title, h("span", { class: "count" }, String(rows.length))), list);
       if (rows.length > RELATIONS_SHOWN) {
-        const more = h("a", { class: "more", tabindex: "0" }, `Show all ${rows.length}`);
+        const more = h("a", { class: "more", tabindex: "0", role: "button" }, `Show all ${rows.length}`);
         more.addEventListener("click", () => {
           list.replaceChildren(...sorted.map(relationLink));
           more.remove();
@@ -665,7 +672,7 @@ function parameterTable(rows: Relation[]): HTMLElement {
     h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "name"), h("th", {}, "effective value"))), tbody),
   );
   if (rows.length > PARAMETERS_SHOWN) {
-    const more = h("a", { class: "more", tabindex: "0" }, `Show all ${rows.length}`);
+    const more = h("a", { class: "more", tabindex: "0", role: "button" }, `Show all ${rows.length}`);
     more.addEventListener("click", () => {
       tbody.replaceChildren(...body(sorted));
       more.remove();
@@ -798,6 +805,12 @@ window.addEventListener("message", (event: MessageEvent<ToPanel>) => {
 });
 
 document.addEventListener("keydown", (event) => {
+  const target = event.target as HTMLElement;
+  if ((event.key === "Enter" || event.key === " ") && target.matches?.("a.more")) {
+    event.preventDefault();
+    target.click();
+    return;
+  }
   if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
   const rows = [...document.querySelectorAll<HTMLElement>(".row")];
   const at = rows.indexOf(document.activeElement as HTMLElement);

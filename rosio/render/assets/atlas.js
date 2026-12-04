@@ -60,17 +60,21 @@ function start(indexText, detailText) {
   function lname(layer) { return LAYER[layer] || layer; }
   // how a value got where it is, in words
   var MECHANISM = {
-    launch_rewritten_yaml: "yaml rewritten by the launch file",
+    launch_params_file: "parameters file passed by the launch file",
     launch_inline_dict: "inline parameters of the launch file",
     launch_set_parameter: "SetParameter for the whole launch group",
-    launch_params_file: "parameters file passed by the launch file",
-    launch_yaml: "parameters file passed by the launch file",
-    yaml: "parameters file",
-    code_default: "default in the source",
-    code_set: "set by the node itself",
-    ros_args: "command line argument",
+    launch_rewritten_yaml: "yaml rewritten by the launch file",
+    yaml_base: "parameters file",
+    yaml_overlay_merge: "parameters file merged over another",
+    yaml_wildcard: "wildcard block of a parameters file",
+    ros_args_p: "-p command line argument",
+    ros_args_params_file: "--params-file command line argument",
     python_override: "rewritten by a launcher script",
-    param_set_runtime: "ros2 param set after start"
+    param_set_runtime: "ros2 param set after start",
+    code_set: "set by the node itself",
+    code_default: "default in the source",
+    observed_runtime: "the running node",
+    commented_out: "commented out line"
   };
   var WHY = {
     value_changed: "a later write set a different value",

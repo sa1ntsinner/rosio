@@ -308,6 +308,19 @@ h2 .count {
   color: var(--info);
 }
 
+/* the light themes' error, warning and info colours are icon colours, under 4.5:1 as text */
+body.vscode-light .sev.error {
+  color: color-mix(in srgb, var(--error) 70%, var(--ink));
+}
+
+body.vscode-light .sev.warn {
+  color: color-mix(in srgb, var(--warn) 60%, var(--ink));
+}
+
+body.vscode-light .sev.info {
+  color: color-mix(in srgb, var(--info) 70%, var(--ink));
+}
+
 .row .what .rule {
   color: var(--muted);
   margin-left: 8px;
