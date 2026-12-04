@@ -171,7 +171,7 @@ def test_the_version_flag_says_what_the_version_verb_says(capsys):
 
 
 def test_the_help_names_every_exit_code_a_verb_returns():
-    from rosio.errors import EXIT_COLLECTOR, EXIT_CONTRACT, EXIT_ERROR
+    from rosio.errors import EXIT_COLLECTOR, EXIT_CONTRACT
 
     for code in (EXIT_OK, EXIT_ERROR, EXIT_USAGE, EXIT_COLLECTOR, EXIT_CONTRACT, EXIT_DRIFT):
         assert f"{code} " in cli.EPILOG.split("Exit codes:", 1)[1]
@@ -1670,8 +1670,9 @@ def test_an_atlas_that_is_not_one_is_refused_in_one_line(tmp_path, capsys, text,
 
 
 def test_a_file_render_cannot_write_is_one_line_and_not_a_traceback(atlas_file, tmp_path, capsys):
+    """Exit 2, not answered, as --help says; 1 means verify or stamps found an error."""
     out = tmp_path / "out"
     (out / "DRIFT.md").mkdir(parents=True)
-    assert main(["render", "--atlas", str(atlas_file), "--out", str(out)]) == EXIT_ERROR
+    assert main(["render", "--atlas", str(atlas_file), "--out", str(out)]) == EXIT_USAGE
     err = capsys.readouterr().err
     assert str(out / "DRIFT.md") in err and err.count("\n") == 1

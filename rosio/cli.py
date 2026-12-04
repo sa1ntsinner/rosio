@@ -2575,10 +2575,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         os.dup2(devnull, sys.stdout.fileno())
         return 141
     except OSError as exc:
-        # a file rosio may not read or write is the user's to fix, a traceback says it is ours
+        # a file rosio may not read or write is the user's to fix, a traceback says it is ours,
+        # and the question went unanswered: 2, as --help says, not the 1 of a found error
         where = f"{exc.filename}: " if exc.filename else ""
         print(f"{PROG}: {where}{exc.strerror or exc}", file=sys.stderr)
-        return EXIT_ERROR
+        return EXIT_USAGE
 
 
 def commands() -> list[str]:
