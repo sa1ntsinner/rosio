@@ -1641,3 +1641,13 @@ def test_the_extract_summary_says_once_that_launch_files_were_not_run(capsys):
     assert "did not happen" not in out
     assert out.count("source a ROS 2 setup") == 1
     assert "findings: 2 error, 1 info" in out
+
+
+def test_init_with_no_launch_file_does_not_ask_to_edit_profiles_it_did_not_write(tmp_path, capsys):
+    package = tmp_path / "src" / "a"
+    package.mkdir(parents=True)
+    (package / "package.xml").write_text("<package format='3'><name>a</name></package>")
+    assert main(["init", str(tmp_path)]) == EXIT_OK
+    out = capsys.readouterr().out
+    assert "no profile was written" in out
+    assert "Edit the profiles" not in out

@@ -1113,9 +1113,10 @@ def cmd_init(args: argparse.Namespace) -> int:
     if target.parent.absolute() != workspace.absolute():
         here = target.parent.absolute() == Path.cwd()
         command += f" --config {target.name if here else target}"
+    step = "Edit the profiles, then run" if cfg.profiles else "Add a profile, then run"
     print(
         f"{PROG} init: wrote {target} with {plural(len(cfg.roots), 'root')} and "
-        f"{plural(len(cfg.profiles), 'profile')}. Edit the profiles, then run: {command}"
+        f"{plural(len(cfg.profiles), 'profile')}. {step}: {command}"
     )
     if not cfg.profiles:
         runs = scaffold.run_entrypoints(cfg)
