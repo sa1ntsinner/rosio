@@ -31,7 +31,9 @@ INDEX_FORMAT = 1
 BRIEF_BYTES = 800
 SLICE_BYTES = 1200
 SLICES = 3
-STOP_SECONDS = 120
+STOP_SECONDS = 30
+"""The Stop hook's re-extract. With its two git calls the hook stays under 45 s, inside the
+60 s the hook is registered with."""
 STALE_SECONDS = 1.0
 SKIP = {".git", DEFAULT_OUT_DIR, "build", "install", "log", "node_modules", "__pycache__"}
 SUFFIXES = {
@@ -357,10 +359,17 @@ def stop_check(root: Path, changed: list[str], said: str, stale: str = "") -> st
     if not edits or not target.is_file():
         return ""
     with tempfile.TemporaryDirectory(prefix="rosio-stop-") as out:
+        from rosio.verify import run_tree
+
         command = [sys.executable, "-m", "rosio", "extract", str(root), "--out", out, "--quiet"]
-        done = subprocess.run(
-            command, cwd=root, capture_output=True, text=True, timeout=STOP_SECONDS
-        )
+        try:
+            done = run_tree(command, root, STOP_SECONDS)
+        except subprocess.TimeoutExpired:
+            return (
+                f"rosio did not extract this workspace again after the edits: it takes over "
+                f"{STOP_SECONDS} s here, so rosio extract . --out {DEFAULT_OUT_DIR} shows "
+                "the findings they added."
+            )
         if done.returncode != 0:
             return ""
         before, after = load(target), load(Path(out) / "atlas.json")

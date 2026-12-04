@@ -49,7 +49,10 @@ def test_coverage_hook_install_is_idempotent_and_keeps_user_stop_entries(
     hooks = json.loads(config.read_text(encoding="utf-8"))["hooks"]
     assert hooks["Stop"] == [
         own,
-        {"matcher": "", "hooks": [{"type": "command", "command": "rosio hook coverage"}]},
+        {
+            "matcher": "",
+            "hooks": [{"type": "command", "command": "rosio hook coverage", "timeout": 60}],
+        },
     ]
     assert hooks["UserPromptSubmit"][0]["hooks"][0]["command"] == "rosio hook prompt"
     assert hooks["SessionStart"][0]["hooks"][0]["command"] == "rosio hook brief"
@@ -79,6 +82,30 @@ def test_a_codex_patch_counts_as_changed_and_names_the_portable_skill(
     assert cli.main(["hook", "coverage"]) == 0
     reason = json.loads(capsys.readouterr().out)["reason"]
     assert "changed node.py" in reason and ".agents/skills/rosio/coding.md" in reason
+
+
+def test_an_older_hook_entry_gets_the_timeout_and_the_stop_check_keeps_under_it(
+    tmp_path, monkeypatch
+):
+    """Claude Code ends a hook at 60 s by default, and the extract ran up to 120 s."""
+    from rosio.agent import push
+    from tests.test_serve import build
+
+    root = tmp_path / "project"
+    config = root / ".claude" / "settings.json"
+    config.parent.mkdir(parents=True)
+    old = {"matcher": "", "hooks": [{"type": "command", "command": "rosio hook coverage"}]}
+    config.write_text(json.dumps({"hooks": {"Stop": [old]}}), encoding="utf-8")
+    ins.install("claude-code", "project", root=root, home=tmp_path / "home")
+    stop = json.loads(config.read_text(encoding="utf-8"))["hooks"]["Stop"]
+    assert stop == [{**old, "hooks": [{**old["hooks"][0], "timeout": 60}]}]
+    assert push.STOP_SECONDS <= 40
+
+    (root / push.ATLAS).parent.mkdir()
+    (root / push.ATLAS).write_bytes(build().to_bytes())
+    monkeypatch.setattr(push, "STOP_SECONDS", 0.01)
+    said = push.stop_check(root, ["node.py"], "")
+    assert said.startswith("rosio did not extract this workspace again") and "\n" not in said
 
 
 def test_a_session_that_changed_code_reviews_its_diff_once(tmp_path, monkeypatch, capsys):

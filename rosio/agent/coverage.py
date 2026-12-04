@@ -84,7 +84,7 @@ def edited(transcript: str | None, root: Path) -> list[str]:
     changed = ["diff", "--name-only", "--relative", "HEAD"]
     for cmd in (changed, ["ls-files", "--others", "--exclude-standard"]):
         try:
-            out = subprocess.run(git + cmd, capture_output=True, text=True, timeout=20).stdout
+            out = subprocess.run(git + cmd, capture_output=True, text=True, timeout=5).stdout
         except (OSError, subprocess.SubprocessError):
             continue
         for rel in out.splitlines():

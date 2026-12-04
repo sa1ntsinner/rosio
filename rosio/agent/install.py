@@ -44,6 +44,9 @@ ABSENT = "absent"
 SKIPPED = "skipped"
 PRUNED = "pruned"
 COVERAGE_COMMAND = "rosio hook coverage"
+HOOK_SECONDS = 60
+"""Stated on every hook entry rather than left to the agent's default. The Stop hook keeps
+under 45 s of it (push.STOP_SECONDS)."""
 HOOKS = (
     ("Stop", COVERAGE_COMMAND),
     ("SessionStart", "rosio hook brief"),
@@ -486,7 +489,7 @@ def _coverage_hook(target: plat.Target, path: Path, report: Report, *, remove: b
         if not isinstance(entries, list):
             raise UsageError(f"hooks.{event} is not a list in {path}, fix it by hand")
         wanted = []
-        found = False
+        found = untimed = False
         for entry in entries:
             hooks = entry.get("hooks") if isinstance(entry, dict) else None
             if not isinstance(hooks, list):
@@ -502,9 +505,17 @@ def _coverage_hook(target: plat.Target, path: Path, report: Report, *, remove: b
                 continue
             found = True
             if not remove:
+                # an entry from before the timeout gets it; one the user set stays
+                for hook in hooks:
+                    if hook not in kept and "timeout" not in hook:
+                        hook["timeout"] = HOOK_SECONDS
+                        untimed = True
                 wanted.append(entry)
             elif kept:
                 wanted.append({**entry, "hooks": kept})
+        if found and not remove and untimed:
+            moved.append(event)
+            continue
         if found != remove:
             continue
         moved.append(event)
@@ -514,7 +525,8 @@ def _coverage_hook(target: plat.Target, path: Path, report: Report, *, remove: b
             else:
                 node.pop(event, None)
         else:
-            wanted.append({"matcher": "", "hooks": [{"type": "command", "command": command}]})
+            hook = {"type": "command", "command": command, "timeout": HOOK_SECONDS}
+            wanted.append({"matcher": "", "hooks": [hook]})
             node[event] = wanted
     undo = f"delete the rosio hook commands from hooks in {path}"
     if not moved:
