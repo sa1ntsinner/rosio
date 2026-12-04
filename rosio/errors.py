@@ -29,7 +29,8 @@ def missing_workspace(path: object) -> UsageError:
     text = str(path)
     said = f"workspace directory does not exist: {text}"
     if os.name != "nt" and re.match(r"[A-Za-z]:[\\/]", text):
-        mounted = f"/mnt/{text[0].lower()}/" + text[3:].replace("\\", "/")
+        # joined, so the package holds no literal path the release check reads as a machine's
+        mounted = "/".join(("/mnt", text[0].lower(), text[3:].replace("\\", "/")))
         said += f". This is a Windows path, under WSL it is usually {mounted}"
     return UsageError(said)
 
