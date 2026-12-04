@@ -1373,6 +1373,8 @@ class Atlas:
     @classmethod
     def from_json(cls, payload: Mapping[str, Any]) -> Atlas:
         """Load an atlas. A newer minor is accepted, a newer major is refused."""
+        if not isinstance(payload, Mapping):
+            raise ContractError("not an atlas, the JSON is not an object")
         version = str(payload.get("schema_version", SCHEMA_VERSION))
         major = version.split(".", 1)[0]
         want_major = SCHEMA_VERSION.split(".", 1)[0]
@@ -1421,9 +1423,11 @@ class Atlas:
 
     @classmethod
     def loads(cls, text: str | bytes) -> Atlas:
-        if isinstance(text, bytes):
-            text = text.decode("utf-8")
-        return cls.from_json(json.loads(text))
+        try:
+            payload = json.loads(text.decode("utf-8") if isinstance(text, bytes) else text)
+        except ValueError as exc:
+            raise ContractError(f"not an atlas, the JSON is cut or damaged: {exc}") from exc
+        return cls.from_json(payload)
 
 
 # ---------------------------------------------------------------------------

@@ -27,6 +27,7 @@ from rosio.errors import (
     EXIT_ERROR,
     EXIT_OK,
     EXIT_USAGE,
+    ContractError,
     RosioError,
     UsageError,
     exit_code_for,
@@ -1558,7 +1559,10 @@ def load_atlas(args: argparse.Namespace, path: str | None = None):
         raise UsageError(
             f"no atlas at {target}. run {PROG} extract first, or name one with --atlas"
         )
-    return Atlas.loads(target.read_text(encoding="utf-8"))
+    try:
+        return Atlas.loads(target.read_bytes())
+    except ContractError as exc:
+        raise ContractError(f"{target}: {exc}. run {PROG} extract to write it again") from exc
 
 
 _SEVERITY_ANSI = {"error": "1;31", "warn": "33", "info": "2"}
@@ -1615,7 +1619,6 @@ def _apply_fixes(args: argparse.Namespace, findings: Sequence) -> list[str]:
     from pathlib import Path
 
     from rosio.config import load_config
-    from rosio.errors import ContractError
     from rosio.query import site
     from rosio.workspace import Workspace
 
@@ -2570,6 +2573,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         devnull = os.open(os.devnull, os.O_WRONLY)
         os.dup2(devnull, sys.stdout.fileno())
         return 141
+    except OSError as exc:
+        # a file rosio may not read or write is the user's to fix, a traceback says it is ours
+        where = f"{exc.filename}: " if exc.filename else ""
+        print(f"{PROG}: {where}{exc.strerror or exc}", file=sys.stderr)
+        return EXIT_ERROR
 
 
 def commands() -> list[str]:

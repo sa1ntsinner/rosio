@@ -1742,3 +1742,10 @@ def test_severity_counts_read_worst_first_everywhere():
     assert worst_first in query.drift(atlas).lines[0]
     assert worst_first in tools.drift(atlas)
     assert worst_first in tools.overview(atlas)
+
+
+def test_an_atlas_that_is_a_json_list_is_refused_and_not_a_crash(tmp_path: Path):
+    target = tmp_path / "atlas.json"
+    target.write_text("[]", encoding="utf-8")
+    with pytest.raises(ContractError, match="not an object"):
+        tools.load(target)

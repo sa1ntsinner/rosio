@@ -18,7 +18,7 @@ import pytest
 
 from rosio import ATLAS_SCHEMA_VERSION, __version__, cli, extra_command, ids, model
 from rosio.cli import HANDLERS, IMPLEMENTED, VERBS, build_parser, commands, main
-from rosio.errors import EXIT_DRIFT, EXIT_OK, EXIT_USAGE, UsageError
+from rosio.errors import EXIT_DRIFT, EXIT_ERROR, EXIT_OK, EXIT_USAGE, UsageError
 from rosio.model import Candidate, Finding, Source, Unresolved
 
 PROFILE = "profile:nx_navigation"
@@ -1651,3 +1651,27 @@ def test_init_with_no_launch_file_does_not_ask_to_edit_profiles_it_did_not_write
     out = capsys.readouterr().out
     assert "no profile was written" in out
     assert "Edit the profiles" not in out
+
+
+@pytest.mark.parametrize(
+    "text", ['{"schema_version": "1.36", "entities": ', '{"schema_version": "1.3', "[]", "\xff"]
+)
+@pytest.mark.parametrize("verb", [["drift"], ["render"], ["explain", "x"]])
+def test_an_atlas_that_is_not_one_is_refused_in_one_line(tmp_path, capsys, text, verb):
+    """A truncated or hand edited atlas.json ended every verb in a Python traceback."""
+    from rosio.errors import EXIT_CONTRACT
+
+    target = tmp_path / "atlas.json"
+    target.write_bytes(text.encode("latin-1"))
+    assert main([*verb, "--atlas", str(target)]) == EXIT_CONTRACT
+    err = capsys.readouterr().err
+    assert err.startswith(f"rosio: {target}: ") and err.count("\n") == 1
+    assert "rosio extract" in err
+
+
+def test_a_file_render_cannot_write_is_one_line_and_not_a_traceback(atlas_file, tmp_path, capsys):
+    out = tmp_path / "out"
+    (out / "DRIFT.md").mkdir(parents=True)
+    assert main(["render", "--atlas", str(atlas_file), "--out", str(out)]) == EXIT_ERROR
+    err = capsys.readouterr().err
+    assert str(out / "DRIFT.md") in err and err.count("\n") == 1

@@ -674,7 +674,7 @@ def _read_yaml(target: Path) -> dict[str, Any]:
         payload = yaml.safe_load(target.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as exc:
         said = yaml_lines.said(exc) if isinstance(exc, yaml.YAMLError) else str(exc)
-        raise UsageError(f"{target}: cannot read the config: {said}") from exc
+        raise UsageError(f"{target}: not readable as yaml, {said}") from exc
     if payload is None:
         return {}
     if not isinstance(payload, dict):
