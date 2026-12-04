@@ -9,16 +9,21 @@ from __future__ import annotations
 import os
 import re
 import shutil
+import signal
 import subprocess
+import threading
 from collections.abc import Sequence
 from pathlib import Path
 from xml.etree import ElementTree
 
 from rosio.errors import UsageError
+from rosio.render import plural
 
 TIMEOUT = 1800
 MAX_LINES = 60
 SKIP = {"build", "install", "log", ".git"}
+_LOCK = threading.Lock()
+"""Two builds of one tree at once break each other, and the MCP server runs calls in threads."""
 _SUMMARY = re.compile(r"Summary: (\d+) tests?, (\d+) errors?, (\d+) failures?, (\d+) skipped")
 
 
@@ -88,12 +93,13 @@ def touched_packages(root: Path, files: Sequence[Path]) -> dict[str, str]:
     return dict(sorted(item for item in found if item))
 
 
-def _sourced() -> None:
-    """Take the environment of the one installed release when the caller sourced none, which
-    is how an assistant starts an MCP server."""
+def _sourced() -> dict[str, str] | None:
+    """The environment of the one installed release, for a caller that sourced none, which is
+    how an agent starts an MCP server. Only the build gets it: the caller's own environment
+    stays as it was, so a later extract reads what it read before."""
     setups = sorted(Path("/opt/ros").glob("*/setup.bash"))
     if len(setups) != 1:
-        return
+        return None
     try:
         done = subprocess.run(
             ["bash", "-c", 'source "$1" && env -0', "bash", str(setups[0])],
@@ -102,36 +108,62 @@ def _sourced() -> None:
             timeout=60,
         )
     except (OSError, subprocess.SubprocessError):
-        return
-    if not done.returncode:
-        os.environ.update(row.split("=", 1) for row in done.stdout.split("\0") if "=" in row)
+        return None
+    if done.returncode:
+        return None
+    return dict(row.split("=", 1) for row in done.stdout.split("\0") if "=" in row)
 
 
-def _ready() -> str:
+def _ready() -> tuple[str, dict[str, str] | None]:
+    """colcon, and the environment to run it in: None for the caller's own."""
+    env = None
     if not os.environ.get("AMENT_PREFIX_PATH") and not os.environ.get("ROS_DISTRO"):
-        _sourced()
-    colcon = shutil.which("colcon")
-    if not os.environ.get("AMENT_PREFIX_PATH") and not os.environ.get("ROS_DISTRO"):
+        env = _sourced()
+    seen = env if env is not None else os.environ
+    if not seen.get("AMENT_PREFIX_PATH") and not seen.get("ROS_DISTRO"):
         raise UsageError("no ROS environment: source /opt/ros/<distro>/setup.bash first")
+    colcon = shutil.which("colcon", path=seen.get("PATH"))
     if not colcon:
         raise UsageError(
             "colcon is not on PATH: install python3-colcon-common-extensions and source the "
             "ROS setup file"
         )
-    return colcon
+    return colcon, env
 
 
-def _run(argv: list[str], root: Path, timeout: int) -> tuple[int, str]:
+def run_tree(
+    argv: list[str], cwd: Path, timeout: float, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess:
+    """subprocess.run, except that a timeout ends the whole process tree: killing colcon
+    alone left make and the compilers writing into build/."""
+    with subprocess.Popen(
+        argv,
+        cwd=cwd,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        start_new_session=True,
+    ) as process:
+        try:
+            out, err = process.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            if hasattr(os, "killpg"):
+                os.killpg(process.pid, signal.SIGKILL)
+            else:
+                process.kill()
+            process.communicate()
+            raise
+    return subprocess.CompletedProcess(argv, process.returncode, out, err)
+
+
+def _run(
+    argv: list[str], root: Path, timeout: int, env: dict[str, str] | None = None
+) -> tuple[int, str]:
     try:
-        done = subprocess.run(
-            argv,
-            cwd=root,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout,
-        )
+        done = run_tree(argv, root, timeout, env)
     except subprocess.TimeoutExpired as exc:
         raise UsageError(
             f"{' '.join(argv[1:3])} did not finish within {timeout} seconds, raise --timeout"
@@ -191,32 +223,52 @@ def verify(
     if since.startswith("-") or any(name.startswith("-") for name in packages):
         raise UsageError("a package name or --since revision cannot start with a dash")
     root = workspace_root(workspace)
+    data: dict = {"ok": True, "packages": []}
+    unknown: list[str] = []
     if packages:
-        paths = dict.fromkeys(packages, "")
+        held = _held(root)
+        paths = {name: held[name] for name in packages if name in held}
+        unknown = [name for name in packages if name not in held]
     else:
         paths = touched_packages(root, changed_files(root, since))
-    data: dict = {"ok": True, "packages": []}
-    if not paths:
-        return data
-    colcon = _ready()
+    if paths:
+        # ponytail: one lock per process, a file lock under build/ if two servers share a tree
+        with _LOCK:
+            _build_and_test(root, paths, data, test, timeout)
+    for name in unknown:
+        reason = f"no package named {name} in this workspace"
+        data["packages"].append({"name": name, "build": "not built", "errors": [reason]})
+        data["ok"] = False
+    return data
+
+
+def _held(root: Path) -> dict[str, str]:
+    """Every package colcon would find under `root`, name to root relative directory."""
+    found = (package_of(xml, root) for xml in root.rglob("package.xml"))
+    return dict(item for item in found if item)
+
+
+def _build_and_test(root: Path, paths: dict[str, str], data: dict, test: bool, timeout: int):
+    colcon, env = _ready()
     select = ["--packages-select", *paths]
     handlers = ["--event-handlers", "console_cohesion+"]
     # colcon refuses a merged install directory without the flag, and says to delete it
     layout = root / "install" / ".colcon_install_layout"
     if layout.is_file() and layout.read_text(encoding="utf-8").strip() == "merged":
         handlers.append("--merge-install")
-    code, output = _run([colcon, "build", *select, *handlers], root, timeout)
+    code, output = _run([colcon, "build", *select, *handlers], root, timeout, env)
     results = parse_build(output, paths)
     built = [name for name in paths if results.get(name, {}).get("build") == "built"]
     if code and not any(r["build"] == "build failed" for r in results.values()):
         said = [line for line in output.splitlines() if line.strip()][-3:]
         data["errors"] = said
     if test and built:
-        _, ran = _run([colcon, "test", "--packages-select", *built, *handlers], root, timeout)
+        test_argv = [colcon, "test", "--packages-select", *built, *handlers]
+        _, ran = _run(test_argv, root, timeout, env)
         steps = parse_build(ran, {name: paths[name] for name in built})
         for name in built:
             base = ["--test-result-base", f"build/{name}", "--verbose"]
-            _, said = _run([colcon, "test-result", *base], root, timeout)
+            _, said = _run([colcon, "test-result", *base], root, timeout, env)
             tests = results[name]["tests"] = parse_tests(said)
             # colcon prints packages as they finish, so only this package's own block says why
             block = re.search(
@@ -237,7 +289,6 @@ def verify(
         failed = row["build"] != "built" or row.get("tests", {}).get("failed")
         data["ok"] = data["ok"] and not failed
     data["ok"] = data["ok"] and not data.get("errors")
-    return data
 
 
 def lines(data: dict, cap: int = MAX_LINES) -> list[str]:
@@ -251,7 +302,7 @@ def lines(data: dict, cap: int = MAX_LINES) -> list[str]:
             if tests.get("errors"):
                 state += ", test run failed"
             elif tests["failed"]:
-                state += f", {tests['failed']} tests failed"
+                state += f", {plural(tests['failed'], 'test')} failed"
             else:
                 state += ", tests passed" if tests["total"] else ", no tests"
         out.append(f"{row['name']}: {state}")
