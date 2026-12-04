@@ -1616,3 +1616,28 @@ def test_a_windows_path_given_on_linux_names_the_mounted_path(verb, capsys):
     err = capsys.readouterr().err
     assert "workspace directory does not exist: C:\\Users\\me\\ros2_ws" in err
     assert "/mnt/c/Users/me/ros2_ws" in err
+
+
+def test_the_extract_summary_says_once_that_launch_files_were_not_run(capsys):
+    """Without ROS sourced the cause was printed three times, the first as "the launch layer
+    did not happen"."""
+    cause = "the launch machinery could not be imported: ModuleNotFoundError: No module named"
+    report = {
+        "exceptions": [
+            {"exc_type": cli.LAYER_DOWN, "message": f"{cause} 'launch'. source a ROS 2 setup"},
+            {"exc_type": "Unloadable", "message": f"{cause} 'launch'", "file": "a.launch.py"},
+        ],
+        "profiles": ["rover"],
+        "layers": [],
+        "unresolved": 0,
+        "unresolved_by_want": {},
+        "resolution_rate": 1.0,
+        "resolved": 0,
+        "findings": {"info": 1, "error": 2, "warn": 0},
+        "rules_failed": [],
+    }
+    cli._print_summary(report, 0.0)
+    out = capsys.readouterr().out
+    assert "did not happen" not in out
+    assert out.count("source a ROS 2 setup") == 1
+    assert "findings: 2 error, 1 info" in out

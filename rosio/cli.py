@@ -1422,12 +1422,12 @@ bound over files that were never loaded and read as a complete atlas otherwise."
 def _print_summary(report: dict, elapsed: float, atlas=None) -> None:
     """What the atlas holds after a run. The caller prints the first line, because the verb
     that wrote the file is the caller's to name."""
-    from rosio.query import readable
+    from rosio.query import readable, severity_summary
 
     for row in report["exceptions"]:
         if str(row.get("exc_type", "")) != LAYER_DOWN:
             continue
-        print(f"  the launch layer did not happen: {readable(str(row.get('message', '')), atlas)}")
+        print(f"  no launch file was run: {readable(str(row.get('message', '')), atlas)}")
         print("    every launch entry point is marked unloadable, and the node,")
         print("    parameter and plugin counts below are a lower bound")
         break
@@ -1445,17 +1445,16 @@ def _print_summary(report: dict, elapsed: float, atlas=None) -> None:
         # a rate of one is nothing to act on, and --json carries it either way
         rate = f"{report['resolution_rate']:.3f} over {report['resolved']} resolved"
         print(f"  resolution rate {rate}")
-    findings = {name: count for name, count in report["findings"].items() if count}
+    findings = severity_summary(report["findings"])
     if findings:
-        order = {"error": 0, "warn": 1, "info": 2}
-        ranked = sorted(findings.items(), key=lambda item: order.get(item[0], 3))
-        print("  findings: " + ", ".join(f"{count} {name}" for name, count in ranked))
+        print(f"  findings: {findings}")
         print(f"    {PROG} drift prints each one with the line to edit")
     else:
         print("  findings: none")
     if report["rules_failed"]:
         print(f"    rules that could not be trusted: {', '.join(report['rules_failed'])}")
-    problems = report["exceptions"]
+    # the row that stopped every launch file is the first line of this summary already
+    problems = [row for row in report["exceptions"] if row.get("exc_type") != LAYER_DOWN]
     if problems:
         print(f"  problems recorded {len(problems)}:")
         shown = _problem_lines(problems, atlas)

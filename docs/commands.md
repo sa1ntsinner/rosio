@@ -206,9 +206,10 @@ fixed reports itself instead of quietly widening the file.
 
 ## Troubleshooting
 
-**The atlas has almost no nodes and no parameters.** Your virtual environment hides the system
-packages, so the launch layer never ran. The run summary says so first and names the fix:
-recreate the environment with `--system-site-packages`.
+**The atlas has almost no nodes and no parameters.** No launch file was run, because ROS is not
+sourced in this shell or your virtual environment hides the system packages. The run summary
+says so first and names the fix: `source /opt/ros/jazzy/setup.bash`, or recreate the environment
+with `--system-site-packages`.
 
 **`pytest` ends in a `PluginValidationError` before any test runs.** With a ROS setup sourced,
 humble registers `launch_testing` as a pytest11 plugin whose hook signature no current pytest
