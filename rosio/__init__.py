@@ -13,11 +13,8 @@ contract keep the names in LAYERS; these are for a screen."""
 
 def extra_line(extra: str) -> str:
     """How to add an optional extra, the same on every machine, because the sentence can
-    land in an atlas. rosio is installed from a checkout until it is released."""
-    return (
-        f"pip install '<checkout>[{extra}]' from a rosio checkout, "
-        f"or 'rosio[{extra}]' once released"
-    )
+    land in an atlas."""
+    return f"pip install 'rosio[{extra}]'"
 
 
 def extra_command(extra: str) -> str:

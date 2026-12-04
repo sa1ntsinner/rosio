@@ -333,8 +333,8 @@ def test_missing_extra_names_the_install_line(monkeypatch: pytest.MonkeyPatch) -
         cpp.load_parser()
     message = str(caught.value)
     assert cpp.INSTALL_HINT in message
-    # No release is on PyPI yet, and the line lands in an atlas, so it names no machine path.
-    assert "pip install '<checkout>[cpp]' from a rosio checkout, or 'rosio[cpp]'" in message
+    # The line lands in an atlas, so it names no machine path.
+    assert "pip install 'rosio[cpp]'" in message
     assert "tree-sitter-cpp" in message
     assert message.startswith("coded.cpp_code:")
 
